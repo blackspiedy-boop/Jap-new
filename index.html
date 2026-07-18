@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sadhana</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<script>
+/* ============================================================
+   PWA SETUP — installable app + offline shell caching.
+   Uses the real manifest.json / service-worker.js files that ship
+   alongside this index.html (same folder). Works when served over
+   https or from localhost. On file:// (opened directly from disk)
+   browsers block service worker registration, so this silently
+   no-ops there — the rest of the app is unaffected.
+   ============================================================ */
+(function setupPWA(){
+  try{
+    if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+      window.addEventListener("load", ()=>{
+        navigator.serviceWorker.register("service-worker.js").catch(()=>{ /* offline support unavailable — app still works online */ });
+      });
+    }
+
+    // capture the install prompt so the custom "Install App" button in Settings can trigger it later
+    window.deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e)=>{
+      e.preventDefault();
+      window.deferredInstallPrompt = e;
+      document.dispatchEvent(new CustomEvent("sadhana-installable"));
+    });
+  }catch(e){ /* PWA setup is a progressive enhancement — never block the app */ }
+})();
+</script>
+<style>
+/* ============================================================
+   SADHANA v2.0 — PREMIUM DESIGN SYSTEM
+   Deep royal blue / midnight navy glassmorphism theme.
+   Organized: tokens → base → layout → navigation → components
+   ============================================================ */
+
+/* ---------- design tokens ---------- */
+:root{
+  /* core surfaces — black / electric blue */
+  --bg:#000000;
+  --bg-soft:#060606;
+  --text-on-bg:#ffffff;
+  --text-on-bg-muted:#a9bfe6;
+  --surface:#0F52BA;
+  --surface-rgb:15,82,186;
+  --surface-2:#1660c9;
+  --surface-3:#1d6dd6;
+  --border:rgba(255,255,255,.16);
+  --border-soft:rgba(0,200,255,.24);
+  --border-strong:rgba(0,200,255,.45);
+
+  /* text */
+  --text:#ffffff;
+  --text-muted:#b7c8ea;
+  --text-faint:#8496c0;
+
+  /* brand accent — electric blue */
+  --accent:#00C8FF;
+  --accent-2:#0072a8;
+  --accent-3:#6fe0ff;
+  --accent-soft:rgba(0,200,255,.18);
+  --accent-grad:linear-gradient(135deg,#6fe0ff 0%,#00C8FF 45%,#0072a8 100%);
+  --accent-grad-soft:linear-gradient(135deg, rgba(111,224,255,.22), rgba(0,114,168,.22));
+  --on-accent:#001018;
+
+  /* semantic */
+  --good:#49b487;
+  --good-soft:rgba(73,180,135,.16);
+  --bad:#e2594f;
+  --bad-soft:rgba(226,89,79,.16);
+
+  /* elevation */
+  --radius-sm:10px;
+  --radius:16px;
+  --radius-lg:22px;
+  --shadow-1:0 1px 3px rgba(0,0,0,.45);
+  --shadow-2:0 6px 18px rgba(0,0,0,.5);
+  --shadow-3:0 14px 38px rgba(0,0,0,.6);
+  --shadow-glow:0 4px 20px rgba(0,200,255,.4);
+  --inset-hi:inset 0 1px 0 rgba(255,255,255,.08);
+
+  /* motion */
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-spring:cubic-bezier(.22,1,.36,1);
+  --dur-fast:.15s;
+  --dur:.25s;
+  --dur-slow:.45s;
+
+  /* spacing scale */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+
+  /* type */
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Noto Serif', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Roboto Mono', 'Courier New', monospace;
+
+  color-scheme: dark;
+}
+[data-theme="light"]{
+  --bg:#eef2fb;
+  --bg-soft:#e3eafa;
+  --surface:#ffffff;
+  --surface-rgb:255,255,255;
+  --surface-2:#f0f4fd;
+  --surface-3:#e6edfb;
+  --border:#cfd9f2;
+  --border-soft:rgba(40,81,214,.14);
+  --border-strong:rgba(40,81,214,.26);
+  --text:#0e1730;
+  --text-muted:#586494;
+  --text-faint:#8a93bd;
+  --accent:#2851d6;
+  --accent-2:#15316f;
+  --accent-3:#3f6bf4;
+  --accent-soft:rgba(40,81,214,.10);
+  --accent-grad:linear-gradient(135deg,#4f7dfa 0%,#2851d6 55%,#15316f 100%);
+  --accent-grad-soft:linear-gradient(135deg, rgba(79,125,250,.12), rgba(21,49,111,.10));
+  --on-accent:#ffffff;
+  --good:#2f8f5b;
+  --good-soft:rgba(47,143,91,.12);
+  --bad:#c0392b;
+  --bad-soft:rgba(192,57,43,.12);
+  --shadow-1:0 1px 3px rgba(30,50,100,.06);
+  --shadow-2:0 6px 18px rgba(30,50,100,.08);
+  --shadow-3:0 14px 34px rgba(30,50,100,.14);
+  --shadow-glow:0 4px 18px rgba(40,81,214,.22);
+  --inset-hi:inset 0 1px 0 rgba(255,255,255,.6);
+  color-scheme: light;
+}
+
+/* ---------- base / reset ---------- */
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:
+    radial-gradient(1100px 560px at 12% -8%, rgba(0,200,255,.14), transparent 58%),
+    radial-gradient(900px 520px at 112% 8%, rgba(15,82,186,.20), transparent 55%),
+    radial-gradient(800px 560px at 50% 118%, rgba(0,200,255,.08), transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.5;
+  min-height:100vh;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transition:background .3s var(--ease), color .3s var(--ease);
+}
+::selection{background:var(--accent); color:var(--on-accent);}
+h1,h2,h3{font-family:var(--font-display); font-weight:600; margin:0 0 4px; letter-spacing:.01em;}
+h1{font-size:22px;} h2{font-size:19px;} h3{font-size:15px;}
+button, input, select, textarea{font-family:inherit; color:inherit;}
+button{
+  transition:transform var(--dur-fast) var(--ease), background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), opacity var(--dur) var(--ease), color var(--dur) var(--ease);
+  min-height:36px;
+}
+button:active{transform:scale(.96);}
+a{color:var(--accent);}
+.num{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+
+/* focus-visible accessibility ring, keyboard only */
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px;}
+.icon-btn:focus-visible, .bottomnav button:focus-visible{outline-offset:3px;}
+
+@keyframes fadeSlideIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+@keyframes popIn{from{opacity:0; transform:scale(.92);} to{opacity:1; transform:scale(1);}}
+@keyframes shimmer{0%{background-position:-300px 0;} 100%{background-position:300px 0;}}
+main .card, main .page-title, main .grid2, main .grid3, main .subtabs{animation:fadeSlideIn .4s var(--ease-spring) backwards;}
+main .card:nth-of-type(1){animation-delay:.02s;}
+main .card:nth-of-type(2){animation-delay:.06s;}
+main .card:nth-of-type(3){animation-delay:.1s;}
+main .card:nth-of-type(4){animation-delay:.14s;}
+
+/* ripple micro-interaction (added via JS on press) */
+.ripple{position:absolute; border-radius:50%; background:rgba(255,255,255,.35); transform:scale(0); animation:rippleAnim .55s var(--ease) forwards; pointer-events:none;}
+[data-theme="light"] .ripple{background:rgba(255,255,255,.55);}
+@keyframes rippleAnim{to{transform:scale(2.6); opacity:0;}}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background:linear-gradient(180deg, var(--bg) 60%, transparent);
+  backdrop-filter:blur(12px) saturate(1.3); -webkit-backdrop-filter:blur(12px) saturate(1.3);
+}
+.brand{display:flex; align-items:center; gap:11px; min-width:0;}
+.brand .mark{width:32px;height:32px;flex:0 0 auto; filter:drop-shadow(0 0 7px rgba(63,107,244,.5));}
+.brand .name{font-family:var(--font-display); font-size:19px; letter-spacing:.02em; line-height:1.15; color:var(--text-on-bg);}
+.brand .date{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-on-bg-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.brand .streak-chip{
+  display:inline-flex; align-items:center; gap:3px; padding:1px 7px 1px 5px; border-radius:20px;
+  background:var(--accent-soft); color:var(--accent-3); font-weight:700; font-size:10.5px; flex:0 0 auto;
+}
+.topbar-actions{display:flex; gap:8px; flex:0 0 auto;}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%; position:relative; overflow:hidden;
+  border:1px solid var(--border-soft); background:rgba(var(--surface-rgb),.65);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer; box-shadow:var(--shadow-1);
+}
+.icon-btn:active{transform:scale(.90);}
+.icon-btn svg{width:18px;height:18px;}
+
+/* ============================================================
+   NAV DRAWER
+   ============================================================ */
+.drawer-backdrop{
+  position:fixed; inset:0; background:rgba(2,5,15,.55); backdrop-filter:blur(3px); z-index:40;
+  opacity:0; pointer-events:none; transition:opacity var(--dur) var(--ease);
+}
+.drawer-backdrop.open{opacity:1; pointer-events:auto;}
+.drawer{
+  position:fixed; top:0; right:0; height:100%; width:80%; max-width:320px;
+  background:rgba(var(--surface-rgb),.88); backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
+  z-index:41; padding:calc(20px + env(safe-area-inset-top)) 14px 20px;
+  transform:translateX(105%); transition:transform var(--dur-slow) var(--ease-spring);
+  overflow-y:auto; border-left:1px solid var(--border-soft); box-shadow:var(--shadow-3);
+}
+.drawer.open{transform:translateX(0);}
+.drawer .drawer-head{display:flex; align-items:center; justify-content:space-between; padding:0 8px 14px; border-bottom:1px solid var(--border-soft); margin-bottom:6px;}
+.drawer .drawer-head .name{font-family:var(--font-display); font-size:18px;}
+.drawer h3{color:var(--text-faint); font-family:var(--font-body); font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; margin:18px 8px 8px; font-weight:700;}
+.drawer button.nav-item{
+  display:flex; align-items:center; gap:12px; width:100%;
+  background:none; border:none; text-align:left; padding:12px 10px;
+  border-radius:12px; font-size:15px; color:var(--text); cursor:pointer; position:relative; overflow:hidden;
+  transition:background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.drawer button.nav-item:active{background:var(--surface-2);}
+.drawer button.nav-item.active{background:var(--accent-grad-soft); color:var(--accent-3); font-weight:600;}
+.drawer button.nav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--border); transition:background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); flex:0 0 auto;}
+.drawer button.nav-item.active .dot{background:var(--accent-3); box-shadow:0 0 7px var(--accent-3);}
+
+/* ============================================================
+   BOTTOM NAVIGATION
+   ============================================================ */
+.bottomnav{
+  position:fixed; bottom:0; left:0; right:0; z-index:30;
+  display:flex; background:rgba(var(--surface-rgb),.85); backdrop-filter:blur(20px) saturate(1.3); -webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border-top:1px solid var(--border-soft); box-shadow:0 -8px 26px rgba(2,6,20,.26);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.bottomnav .nav-indicator{
+  position:absolute; top:6px; height:calc(100% - 12px); border-radius:14px;
+  background:var(--accent-grad-soft); border:1px solid var(--border-soft);
+  transition:left var(--dur-slow) var(--ease-spring), width var(--dur-slow) var(--ease-spring);
+  pointer-events:none; z-index:0;
+}
+.bottomnav{position:fixed;} /* keep positioning context */
+.bottomnav-inner{position:relative; display:flex; width:100%;}
+.bottomnav button{
+  flex:1; background:none; border:none; display:flex; flex-direction:column;
+  align-items:center; gap:3px; padding:7px 2px; color:var(--text-muted);
+  font-size:10.5px; cursor:pointer; border-radius:12px; position:relative; z-index:1;
+  transition:color var(--dur) var(--ease); min-height:48px;
+}
+.bottomnav button.active{color:var(--accent-3); font-weight:600;}
+.bottomnav button svg{width:21px;height:21px; transition:filter var(--dur) var(--ease), transform var(--dur-slow) var(--ease-spring);}
+.bottomnav button.active svg{filter:drop-shadow(0 0 6px rgba(63,107,244,.6)); transform:translateY(-1px);}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+main{padding:6px 16px 28px; max-width:640px; margin:0 auto;}
+.page-title{padding:10px 2px 16px;}
+.page-title h1{background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+[data-theme="light"] .page-title h1{-webkit-background-clip:initial; background-clip:initial; color:var(--text);}
+.page-title p{margin:3px 0 0; color:var(--text-on-bg-muted); font-size:13px;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:11px;}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card{
+  background:linear-gradient(180deg, rgba(var(--surface-rgb),.9), rgba(var(--surface-rgb),.55));
+  border:1px solid var(--border-soft); border-radius:var(--radius);
+  padding:17px; margin-bottom:14px;
+  backdrop-filter:blur(16px) saturate(1.2); -webkit-backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:
+    0 16px 30px rgba(0,0,0,.55),
+    0 5px 12px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -16px 22px -16px rgba(0,0,0,.5);
+  transition:box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+@media (hover:hover){
+  .card:hover{
+    border-color:var(--border-strong);
+    transform:translateY(-3px);
+    box-shadow:
+      0 22px 38px rgba(0,0,0,.6),
+      0 8px 16px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.2),
+      inset 0 -16px 22px -16px rgba(0,0,0,.55);
+  }
+}
+.card.tight{padding:14px;}
+.stat-label{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-muted); margin-bottom:8px; font-weight:600;}
+.stat-value{font-family:var(--font-mono); font-size:22px; font-weight:700; letter-spacing:.01em;}
+.stat-sub{font-size:11.5px; color:var(--text-muted); margin-top:5px; line-height:1.55;}
+
+.section-title{
+  font-family:var(--font-display); font-size:16.5px; margin:26px 2px 13px;
+  display:flex; align-items:center; gap:9px; color:var(--text); font-weight:600;
+}
+.section-title .rule{flex:1; height:1px; background:linear-gradient(90deg, var(--border), transparent);}
+
+/* mala ring - signature element */
+.mala-wrap{display:flex; align-items:center; gap:20px;}
+.mala-ring{position:relative; width:136px; height:136px; flex:0 0 auto;}
+.mala-ring svg{width:100%; height:100%; filter:drop-shadow(0 0 10px rgba(63,107,244,.18));}
+.mala-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.mala-center .n{font-family:var(--font-mono); font-size:27px; font-weight:700;}
+.mala-center .lbl{font-size:9.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; text-align:center; max-width:80px;}
+
+/* progress bar */
+.pbar{height:10px; border-radius:7px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border-soft); box-shadow:inset 0 1px 4px rgba(2,6,20,.3);}
+.pbar > div{height:100%; background:var(--accent-grad); border-radius:7px; transition:width .6s var(--ease-spring); box-shadow:0 0 12px rgba(63,107,244,.55); position:relative;}
+
+/* in-table horizontal bar (japa column) */
+.tbar{position:relative; min-width:70px; height:20px; border-radius:7px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border-soft); box-shadow:inset 0 1px 4px rgba(2,6,20,.3);}
+.tbar > div{height:100%; background:var(--accent-grad); border-radius:7px 0 0 7px; transition:width .6s var(--ease-spring); box-shadow:0 0 10px rgba(63,107,244,.5);}
+.tbar .tbar-label{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-family:var(--font-mono); font-weight:700; color:var(--text); text-shadow:0 1px 3px rgba(0,0,0,.55); letter-spacing:.01em;}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  background:var(--accent-grad); color:var(--on-accent); border:none; border-radius:13px;
+  padding:13px 18px; font-size:14.5px; font-weight:600; cursor:pointer; position:relative; overflow:hidden;
+  box-shadow:var(--shadow-glow); min-height:48px; letter-spacing:.01em;
+}
+.btn:active{box-shadow:0 2px 10px rgba(63,107,244,.3);}
+.btn.secondary{background:rgba(var(--surface-rgb),.7); color:var(--text); border:1px solid var(--border-soft); box-shadow:var(--shadow-1);}
+.btn.danger{background:linear-gradient(135deg,#ec6f66,var(--bad)); color:#fff; box-shadow:0 4px 16px rgba(226,89,79,.32);}
+.btn.block{width:100%;}
+.btn.sm{padding:8px 14px; font-size:12.5px; min-height:38px;}
+.btn:disabled{opacity:.5; cursor:not-allowed;}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.field{margin-bottom:15px;}
+.field label{display:block; font-size:12px; color:var(--text-muted); margin-bottom:7px; font-weight:600; letter-spacing:.01em;}
+.field input[type=number], .field input[type=text], .field input[type=date], .field input[type=time], .field select, .field textarea{
+  width:100%; background:rgba(var(--surface-rgb),.55); border:1px solid var(--border-soft); border-radius:11px;
+  padding:12px 13px; font-size:15px; color:var(--text); min-height:46px;
+  transition:border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none; border-color:var(--accent); box-shadow:0 0 0 3.5px var(--accent-soft); background:rgba(var(--surface-rgb),.75);
+}
+.field textarea{min-height:92px; resize:vertical; font-family:var(--font-body); line-height:1.55;}
+.row{display:flex; gap:10px;}
+.row > .field{flex:1;}
+
+.toggle-row{display:flex; gap:8px; flex-wrap:wrap;}
+.toggle{
+  flex:1; min-width:68px; text-align:center; padding:10px 6px; border-radius:11px;
+  border:1px solid var(--border-soft); background:var(--surface-2); font-size:12.5px; cursor:pointer;
+  color:var(--text-muted); transition:all var(--dur) var(--ease); min-height:48px;
+}
+.toggle.yes.on{background:var(--good-soft); border-color:var(--good); color:var(--good); font-weight:700;}
+.toggle.no.on{background:var(--bad-soft); border-color:var(--bad); color:var(--bad); font-weight:700;}
+
+.vice-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+.vice-item{background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 11px; transition:border-color var(--dur) var(--ease);}
+.vice-item .name{font-size:12.5px; margin-bottom:7px; font-weight:600;}
+.vice-toggle{display:flex; gap:6px;}
+.vice-toggle button{flex:1; padding:7px 0; border-radius:8px; border:1px solid var(--border); background:var(--bg-soft); font-size:11px; color:var(--text-muted); cursor:pointer; min-height:32px;}
+.vice-toggle button.on-yes{background:var(--good-soft); border-color:var(--good); color:var(--good); font-weight:700;}
+.vice-toggle button.on-no{background:var(--bad-soft); border-color:var(--bad); color:var(--bad); font-weight:700;}
+
+/* date nav */
+.datenav{display:flex; align-items:center; gap:10px; margin-bottom:15px;}
+.datenav .icon-btn{width:40px;height:40px;}
+.datenav .cur{flex:1; text-align:center;}
+.datenav .cur .d{font-family:var(--font-display); font-size:17px; color:var(--text-on-bg);}
+.datenav .cur .w{font-size:11px; color:var(--text-on-bg-muted); margin-top:1px;}
+
+/* table */
+table.simple{width:100%; border-collapse:collapse; font-size:13px;}
+table.simple th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); padding:8px 5px; border-bottom:1px solid var(--border); font-weight:700;}
+table.simple td{padding:9px 5px; border-bottom:1px solid var(--border);}
+table.simple tr:last-child td{border-bottom:none;}
+table.simple tr{transition:background var(--dur) var(--ease);}
+@media (hover:hover){ table.simple tr:hover{background:rgba(var(--surface-rgb),.4);} }
+.right{text-align:right;}
+.center{text-align:center;}
+
+.pill{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:.01em;}
+.pill.good{background:var(--good-soft); color:var(--good);}
+.pill.bad{background:var(--bad-soft); color:var(--bad);}
+.pill.neutral{background:var(--surface-2); color:var(--text-muted);}
+
+/* heatmap */
+.heatgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.heatgrid .dow{font-size:10px; color:var(--text-muted); text-align:center; padding-bottom:3px; font-weight:700;}
+.heatcell{aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:10.5px; font-family:var(--font-mono); border:1px solid var(--border); transition:transform var(--dur-fast) var(--ease);}
+.heatcell .hc-day{font-size:9px; opacity:.6; line-height:1;}
+.heatcell .hc-japa{font-size:10.5px; font-weight:700; line-height:1;}
+.heatcell.empty{border:none; background:transparent;}
+.heatcell.h0{background:var(--surface-2); color:var(--text-muted);}
+.heatcell.h1{background:rgba(63,107,244,.25); color:var(--text);}
+.heatcell.h2{background:rgba(63,107,244,.5); color:var(--text);}
+.heatcell.h3{background:rgba(63,107,244,.85); color:var(--on-accent); font-weight:700;}
+.heatcell.today{outline:2px solid var(--accent-3); outline-offset:1px; box-shadow:0 0 9px rgba(63,107,244,.55);}
+
+/* bar chart (css only) */
+.barchart{display:flex; align-items:flex-end; gap:7px; height:126px; padding-top:10px;}
+.barchart .bar{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.barchart .bar .fill{width:100%; background:var(--accent-grad); border-radius:7px 7px 2px 2px; min-height:2px; box-shadow:0 -2px 9px rgba(63,107,244,.4); transition:height .5s var(--ease-spring);}
+.barchart .bar .lbl{font-size:9.5px; color:var(--text-muted); margin-top:5px;}
+
+.subtabs{display:flex; gap:7px; margin-bottom:17px; overflow-x:auto; padding-bottom:3px; scrollbar-width:none;}
+.subtabs::-webkit-scrollbar{display:none;}
+.subtabs button{
+  flex:0 0 auto; padding:9px 15px; border-radius:20px; border:1px solid var(--border-soft);
+  background:rgba(var(--surface-rgb),.6); color:var(--text-muted); font-size:12.5px; cursor:pointer; white-space:nowrap;
+  transition:all var(--dur) var(--ease); min-height:40px;
+}
+.subtabs button.active{background:var(--accent-grad); color:var(--on-accent); border-color:var(--accent); font-weight:700; box-shadow:var(--shadow-glow);}
+
+.empty-note{color:var(--text-muted); font-size:13px; padding:14px 2px; text-align:center; line-height:1.6;}
+main > .empty-note{color:var(--text-on-bg-muted);}
+.divider{height:1px; background:var(--border); margin:14px 0;}
+.rule-list{list-style:none; margin:0; padding:0;}
+.rule-list li{display:flex; align-items:center; gap:9px; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px;}
+.rule-list li:last-child{border-bottom:none;}
+.rule-list li .idx{width:20px; color:var(--text-faint); font-family:var(--font-mono); font-size:12px;}
+.rule-list li input{flex:1; background:none; border:none; font-size:14px; color:var(--text); padding:4px 0; min-height:32px;}
+.rule-list li input:focus{outline:none; border-bottom:1.5px solid var(--accent);}
+.rule-list li button{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:4px 8px; border-radius:8px; min-height:32px;}
+.rule-list li button:active{background:var(--bad-soft); color:var(--bad);}
+
+/* toast */
+.toast{
+  position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translate(-50%,24px);
+  background:rgba(var(--surface-rgb),.92); backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border:1px solid var(--border-soft); color:var(--text);
+  padding:11px 20px; border-radius:30px; font-size:13px; z-index:60; font-weight:500;
+  opacity:0; transition:all .35s var(--ease-spring); pointer-events:none; box-shadow:var(--shadow-3);
+  display:flex; align-items:center; gap:8px; max-width:88vw;
+}
+.toast.show{opacity:1; transform:translate(-50%,0);}
+.toast::before{content:"✓"; display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:var(--good); color:#fff; font-size:10px; flex:0 0 auto;}
+
+.milestone-item{display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--border);}
+.milestone-item:last-child{border-bottom:none;}
+.milestone-item .mi-num{width:28px; height:28px; border-radius:50%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:11px; font-family:var(--font-mono); flex:0 0 auto; border:1px solid var(--border);}
+.milestone-item.achieved .mi-num{background:var(--accent-grad); color:var(--on-accent); font-weight:700; box-shadow:0 2px 10px rgba(63,107,244,.4); border:none;}
+.milestone-item .mi-body{flex:1; min-width:0;}
+.milestone-item .mi-target{font-family:var(--font-mono); font-size:13.5px; font-weight:600;}
+.milestone-item .mi-meta{font-size:11px; color:var(--text-muted); margin-top:2px;}
+
+.settings-group{margin-bottom:22px;}
+.settings-group h3{font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin:0 0 12px; font-weight:700;}
+
+/* ============================================================
+   MODAL (custom confirm dialogs — replaces window.confirm)
+   ============================================================ */
+.modal-backdrop{
+  position:fixed; inset:0; z-index:70; background:rgba(2,5,15,.6); backdrop-filter:blur(4px);
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity var(--dur) var(--ease);
+}
+.modal-backdrop.open{opacity:1; pointer-events:auto;}
+@media (min-width:520px){ .modal-backdrop{align-items:center;} }
+.modal-sheet{
+  width:100%; max-width:420px; background:rgba(var(--surface-rgb),.97); backdrop-filter:blur(24px);
+  border:1px solid var(--border-soft); border-radius:22px 22px 0 0; padding:22px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:var(--shadow-3); transform:translateY(20px); transition:transform var(--dur-slow) var(--ease-spring);
+}
+@media (min-width:520px){ .modal-sheet{border-radius:20px; margin-bottom:0;} }
+.modal-backdrop.open .modal-sheet{transform:translateY(0);}
+.modal-sheet h3{font-family:var(--font-display); font-size:18px; margin-bottom:8px;}
+.modal-sheet p{font-size:13.5px; color:var(--text-muted); line-height:1.6; margin:0 0 18px;}
+.modal-actions{display:flex; gap:10px;}
+.modal-actions .btn{flex:1;}
+
+/* ============================================================
+   SCROLLBAR / MISC
+   ============================================================ */
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:20px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+
+/* ============================================================
+   COSMIC LAYER — ambient starfield, sits behind everything
+   ============================================================ */
+#cosmicBg{
+  position:fixed; inset:0; width:100%; height:100%; z-index:-1;
+  pointer-events:none; display:block;
+}
+
+/* ============================================================
+   3D DEPTH SYSTEM — tilt-on-hover, deep layered elevation,
+   press-pop, and a light-sweep that tracks the pointer.
+   ============================================================ */
+.card{
+  --rx:0deg; --ry:0deg; --mx:50%; --my:50%;
+  transform-style:preserve-3d;
+  transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition:box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    transform .5s var(--ease-spring);
+  will-change:transform;
+}
+.card::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(240px circle at var(--mx) var(--my), rgba(255,255,255,.14), transparent 60%);
+  opacity:0; transition:opacity var(--dur) var(--ease); mix-blend-mode:soft-light;
+}
+@media (hover:hover) and (pointer:fine){
+  .card:hover::before{opacity:1;}
+}
+.card{position:relative;}
+.card.pressed{
+  transform:perspective(1000px) rotateX(calc(var(--rx) * 0.4)) rotateY(calc(var(--ry) * 0.4)) translateZ(-6px) scale(.985);
+  transition:transform .12s var(--ease);
+}
+@media (prefers-reduced-motion: reduce){
+  .card{transform:none !important; transition:none !important;}
+  .card::before{display:none;}
+}
+
+/* pointer-fine devices get a subtle ambient elevation on load */
+@media (hover:hover) and (pointer:fine){
+  .card:hover{ box-shadow:
+      0 26px 46px rgba(0,0,0,.62),
+      0 10px 20px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -16px 22px -16px rgba(0,0,0,.55),
+      var(--tilt-glow, 0 0 0 transparent);
+  }
+}
+
+/* ============================================================
+   SPARK PARTICLES — spawned on tap/press via JS (.spark-particle)
+   ============================================================ */
+.spark-particle{
+  position:fixed; z-index:9999; border-radius:50%; pointer-events:none;
+  background:var(--accent-3); box-shadow:0 0 6px 1px var(--accent), 0 0 2px var(--accent-3);
+  animation:sparkBurst .6s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes sparkBurst{
+  0%{ transform:translate(0,0) scale(1); opacity:1; }
+  100%{ transform:translate(var(--tx), var(--ty)) scale(0); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce){ .spark-particle{display:none;} }
+
+/* generic press ring — a soft expanding halo on any tactile element */
+.press-halo{
+  position:fixed; z-index:9998; pointer-events:none; border-radius:50%;
+  border:1.5px solid var(--accent-3); animation:pressHalo .5s var(--ease) forwards;
+}
+@keyframes pressHalo{
+  0%{ width:0; height:0; opacity:.7; }
+  100%{ width:90px; height:90px; margin-left:-45px; margin-top:-45px; opacity:0; }
+}
+
+/* ============================================================
+   COSMIC MALA RING — signature element: orbiting glow, twinkling beads
+   ============================================================ */
+.mala-ring{ perspective:600px; }
+.mala-ring .orbit{
+  transform-origin:50% 50%;
+  animation:orbitSpin 42s linear infinite;
+}
+.mala-ring .halo{
+  position:absolute; inset:-18%; border-radius:50%; z-index:-1;
+  background:conic-gradient(from 0deg, var(--accent-3), transparent 30%, var(--accent) 55%, transparent 80%, var(--accent-3));
+  filter:blur(16px); opacity:.55;
+  animation:orbitSpin 9s linear infinite reverse;
+}
+.mala-center{ /* stays perfectly still — only the bead ring orbits */ }
+@keyframes orbitSpin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+.bead-on{ animation:beadPulse 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes beadPulse{
+  0%,100%{ filter:drop-shadow(0 0 2px var(--accent)); }
+  50%{ filter:drop-shadow(0 0 7px var(--accent-3)); }
+}
+@media (prefers-reduced-motion: reduce){
+  .mala-ring .orbit, .mala-ring .halo, .mala-center, .bead-on{ animation:none !important; }
+}
+.num.count-anim{ display:inline-block; }
+
+/* achievement shimmer — plays once when a milestone/target is freshly hit */
+@keyframes achieveShimmer{
+  0%{ background-position:-200% 0; }
+  100%{ background-position:200% 0; }
+}
+.milestone-item.achieved{
+  background-image:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%);
+  background-size:250% 100%;
+}
+.milestone-item.achieved.just-hit{ animation:achieveShimmer 1.4s ease 2; }
+.card.celebrate{ animation:celebratePulse .7s var(--ease-spring); }
+@keyframes celebratePulse{
+  0%{ box-shadow:0 0 0 0 rgba(0,200,255,.55); }
+  70%{ box-shadow:0 0 0 22px rgba(0,200,255,0); }
+  100%{ box-shadow:0 0 0 0 rgba(0,200,255,0); }
+}
+
+@media print{
+  .topbar,.bottomnav,.drawer,.drawer-backdrop,.subtabs,.no-print,.modal-backdrop,.toast{display:none !important;}
+  body{padding-bottom:0; background:#fff; color:#111;}
+  .card{border:1px solid #ccc; background:#fff; box-shadow:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+@media (max-width:359px){
+  .mala-wrap{flex-direction:column; align-items:flex-start;}
+}
+</style>
+</head>
+<body data-theme="dark">
+<canvas id="cosmicBg" aria-hidden="true"></canvas>
+
+<div class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--border)" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="none" stroke="var(--accent)" stroke-width="4" stroke-dasharray="4 6.2"/><circle cx="50" cy="16" r="6" fill="var(--accent)"/></svg>
+    <div style="min-width:0;">
+      <div class="name">Sadhana</div>
+      <div class="date" id="topbarDate">—</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="menuBtn" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<nav class="drawer" id="drawer" role="dialog" aria-label="Navigation menu">
+  <div class="drawer-head">
+    <span class="name">Menu</span>
+    <button class="icon-btn" id="drawerCloseBtn" aria-label="Close menu" style="width:34px;height:34px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </button>
+  </div>
+  <h3>Practice</h3>
+  <button class="nav-item" data-page="dashboard"><span class="dot"></span>Master Dashboard</button>
+  <button class="nav-item" data-page="entry"><span class="dot"></span>Daily Entry</button>
+  <button class="nav-item" data-page="analysis"><span class="dot"></span>Analysis</button>
+  <button class="nav-item" data-page="discipline"><span class="dot"></span>Discipline</button>
+  <button class="nav-item" data-page="milestones"><span class="dot"></span>Milestones</button>
+  <button class="nav-item" data-page="reports"><span class="dot"></span>Reports</button>
+  <h3>Reference</h3>
+  <button class="nav-item" data-page="rules"><span class="dot"></span>Sadhana Rules</button>
+  <button class="nav-item" data-page="motivation"><span class="dot"></span>Motivation</button>
+  <h3>System</h3>
+  <button class="nav-item" data-page="profiles"><span class="dot"></span>Practices / Profiles</button>
+  <button class="nav-item" data-page="settings"><span class="dot"></span>Settings</button>
+</nav>
+
+<main id="app"></main>
+
+<div class="bottomnav" role="navigation" aria-label="Primary">
+  <div class="bottomnav-inner" id="bottomnavInner">
+  <div class="nav-indicator" id="navIndicator"></div>
+  <button data-page="dashboard" aria-label="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    Home
+  </button>
+  <button data-page="entry" aria-label="Entry">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    Entry
+  </button>
+  <button data-page="analysis" aria-label="Analysis">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"/><path d="M11 19V4"/><path d="M18 19v-7"/></svg>
+    Analysis
+  </button>
+  <button data-page="milestones" aria-label="Goals">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.6 6.6L21 10l-5.2 4.3L17.4 21 12 17.3 6.6 21l1.6-6.7L3 10l6.4-1.4z"/></svg>
+    Goals
+  </button>
+  <button data-page="settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    Settings
+  </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+"use strict";
+/* ============================================================
+   SADHANA — offline japa & discipline tracker
+   Single-file app. All data stored locally on this device
+   (localStorage) plus JSON export/import for backup.
+   ============================================================ */
+
+/* ---------------- constants ---------------- */
+const VICE_KEYS = ["kaam","krodh","aham","lobh","moh","irsha","dwesh","ninda","pravachan"];
+const VICE_LABELS = {kaam:"Kaam",krodh:"Krodh",aham:"Aham",lobh:"Lobh",moh:"Moh",irsha:"Irsha",dwesh:"Dwesh",ninda:"Ninda",pravachan:"Pravachan"};
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const DEFAULT_SETTINGS = {
+  startDate: toISO(new Date()),
+  dailyTarget: 16,
+  lifetimeTarget: 100000000,
+  theme: "dark",
+  milestones: [100000,500000,1000000,2000000,5000000,10000000,20000000,30000000,40000000,50000000,60000000,70000000,80000000,90000000,100000000,120000000,140000000,160000000,180000000,200000000]
+};
+const DEFAULT_RULES = {
+  mm: ["Kaam","Krodh","Aham","Ninda","Pravachan","Dosh","Apmaan (Tinka)"],
+  sm: ["Aham","Ichha","Asha","Trishna","Shakti","Samman","Moh","Vyakti","Pad","Sthan","Lobh","Dhan","Vastu","Anukulta","Raag","Sharir","Sansar","Hasi","Jagat Preeti","Bahut Baat"],
+  hk: ["Alasya","Pramaad"],
+  mantra: "Hare Krishna Hare Krishna Krishna Krishna Hare Hare / Hare Rama Hare Rama Rama Rama Hare Hare"
+};
+const DEFAULT_NOTES = {page1:"", page2:"", page3:""};
+
+/* ---------------- date helpers ---------------- */
+function toISO(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0"); return `${y}-${m}-${day}`; }
+function parseISO(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y, m-1, d); }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function todayDate(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function todayISO(){ return toISO(todayDate()); }
+function fmtLong(d){ return d.toLocaleDateString(undefined,{weekday:"short", day:"2-digit", month:"short", year:"numeric"}); }
+function fmtShort(d){ return d.toLocaleDateString(undefined,{day:"2-digit", month:"short"}); }
+function fmtMonthYear(d){ return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
+function eomonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0); }
+function clamp(n,lo,hi){ return Math.max(lo, Math.min(hi, n)); }
+function pct(n){ return (n*100).toFixed(1)+"%"; }
+function numFmt(n){ if(n===null||n===undefined||isNaN(n)) return "—"; return Math.round(n).toLocaleString(); }
+function safeDiv(a,b){ return b? a/b : 0; }
+/* escapes free-text before it is interpolated into an HTML template string (attribute values or
+   element content). Without this, text containing ", <, >, or </textarea> can break out of the
+   surrounding markup — corrupting the saved field on next render and, worse, injecting arbitrary
+   HTML/script. Browsers decode these entities automatically when reading .value/.textContent back,
+   so this round-trips safely. */
+function escapeHtml(str){
+  return String(str===null||str===undefined?"":str)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+/* renders a horizontal bar with the japa count inside it, for use inside a table cell */
+function japaBar(japa, achv){
+  return `<div class="tbar"><div style="width:${clamp((achv||0)*100,0,100)}%"></div><span class="tbar-label">${numFmt(japa)}</span></div>`;
+}
+/* achievement-based font color: 0-40% red, 41-70% yellow, 71-100% green, 101-200% blue, >200% purple */
+function achvFontColor(achv){
+  const p = (achv||0)*100;
+  if(p>200) return "#b565e6";
+  if(p>100) return "#3f8cff";
+  if(p>70) return "#49b487";
+  if(p>40) return "#e0b429";
+  return "#e2594f";
+}
+
+/* ---------------- storage ---------------- */
+const Store = {
+  load(key, fallback){
+    try{ const raw = localStorage.getItem(key); if(!raw) return structuredCloneSafe(fallback); return JSON.parse(raw); }
+    catch(e){ return structuredCloneSafe(fallback); }
+  },
+  save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; } }
+};
+function structuredCloneSafe(v){ return JSON.parse(JSON.stringify(v)); }
+
+/* ---------------- multi-profile data model ---------------- */
+/* Each profile keeps its own settings/entries/rules/notes so multiple
+   practices (e.g. different mantras, different targets) can be tracked
+   independently. Legacy single-profile data is auto-migrated on first load. */
+let profiles = Store.load("sadhana.profiles", null);
+let activeProfileId = Store.load("sadhana.activeProfile", null);
+
+if(!profiles){
+  const legacySettings = Object.assign({}, DEFAULT_SETTINGS, Store.load("sadhana.settings", DEFAULT_SETTINGS));
+  const legacyEntries = Store.load("sadhana.entries", {});
+  const legacyRules = Object.assign({}, DEFAULT_RULES, Store.load("sadhana.rules", DEFAULT_RULES));
+  const legacyNotes = Object.assign({}, DEFAULT_NOTES, Store.load("sadhana.notes", DEFAULT_NOTES));
+  profiles = {
+    default: {
+      id: "default", name: "Main Japa", emoji: "🕉️",
+      settings: legacySettings, entries: legacyEntries, rules: legacyRules, notes: legacyNotes,
+      createdAt: toISO(new Date())
+    }
+  };
+  activeProfileId = "default";
+}
+if(!activeProfileId || !profiles[activeProfileId]) activeProfileId = Object.keys(profiles)[0];
+
+let settings = profiles[activeProfileId].settings;
+let entries = profiles[activeProfileId].entries;
+let rules = profiles[activeProfileId].rules;
+let notes = profiles[activeProfileId].notes;
+
+function persistProfiles(){ Store.save("sadhana.profiles", profiles); Store.save("sadhana.activeProfile", activeProfileId); }
+function persistSettings(){ persistProfiles(); }
+function persistEntries(){ persistProfiles(); }
+function persistRules(){ persistProfiles(); }
+function persistNotes(){ persistProfiles(); }
+
+function switchActiveProfile(id){
+  if(!profiles[id] || id===activeProfileId){ navigate("dashboard"); return; }
+  activeProfileId = id;
+  settings = profiles[id].settings;
+  entries = profiles[id].entries;
+  rules = profiles[id].rules;
+  notes = profiles[id].notes;
+  invalidateSeries();
+  persistProfiles();
+  toast(`Switched to ${profiles[id].emoji||"📿"} ${profiles[id].name}`);
+  navigate("dashboard");
+}
+function createProfile(name, emoji){
+  const id = "p_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  profiles[id] = {
+    id, name: (name||"New Practice").trim() || "New Practice", emoji: emoji||"📿",
+    settings: Object.assign({}, structuredCloneSafe(DEFAULT_SETTINGS), {startDate: toISO(new Date())}),
+    entries: {}, rules: structuredCloneSafe(DEFAULT_RULES), notes: Object.assign({}, DEFAULT_NOTES),
+    createdAt: toISO(new Date())
+  };
+  persistProfiles();
+  return id;
+}
+function renameProfile(id, name, emoji){
+  if(!profiles[id]) return;
+  if(name!==undefined && name.trim()) profiles[id].name = name.trim();
+  if(emoji!==undefined && emoji.trim()) profiles[id].emoji = emoji.trim();
+  persistProfiles();
+}
+function deleteProfile(id){
+  if(Object.keys(profiles).length<=1) return false;
+  delete profiles[id];
+  if(activeProfileId===id){
+    activeProfileId = Object.keys(profiles)[0];
+    settings = profiles[activeProfileId].settings;
+    entries = profiles[activeProfileId].entries;
+    rules = profiles[activeProfileId].rules;
+    notes = profiles[activeProfileId].notes;
+    invalidateSeries();
+  }
+  persistProfiles();
+  return true;
+}
+
+function getEntry(dateKey){
+  return entries[dateKey] || {japa:0, mm:"", sm:"", hk:"", wake:"", sleep:"", exercise:"", muscleGrp:"", duration:"", screen:"", notes:"",
+    kaam:"", krodh:"", aham:"", lobh:"", moh:"", irsha:"", dwesh:"", ninda:"", pravachan:""};
+}
+
+/* ---------------- computed series (mirrors Daily Entry sheet's running formulas) ---------------- */
+let _seriesCache = null;
+let _seriesCacheKey = null;
+function computeSeries(){
+  const cacheKey = activeProfileId + "|" + settings.startDate + "|" + JSON.stringify(Object.keys(entries).length) + "|" + todayISO();
+  if(_seriesCache && _seriesCacheKey===cacheKey) return _seriesCache;
+
+  let start = parseISO(settings.startDate);
+  let end = todayDate();
+  for(const k in entries){ const d = parseISO(k); if(d>end) end = d; if(d<start) start = d; }
+  /* defensive cap: never build more than ~55 years of daily rows in one pass, even if a bad/typo'd
+     start date or entry date (e.g. year 1 or year 9999) somehow made it into storage. Without this,
+     the app can hang for many seconds — or longer — on every render. */
+  const MAX_SERIES_DAYS = 20000;
+  const spanDays = Math.round((end-start)/86400000);
+  if(spanDays > MAX_SERIES_DAYS) start = addDays(end, -MAX_SERIES_DAYS);
+
+  const days = [];
+  let cum = 0, streak = 0, perfectStreak = 0;
+  const viceStreak = {}; VICE_KEYS.forEach(v=>viceStreak[v]=0);
+  const viceLongest = {}; VICE_KEYS.forEach(v=>viceLongest[v]=0);
+  let longestStreak = 0, longestPerfectStreak = 0;
+
+  for(let d=new Date(start); d<=end; d=addDays(d,1)){
+    const key = toISO(d);
+    const e = entries[key];
+    const japa = e ? (Number(e.japa)||0) : 0;
+    cum += japa;
+    const active = japa>0 ? 1 : 0;
+    streak = active ? streak+1 : 0;
+    if(streak>longestStreak) longestStreak = streak;
+
+    let yesCount = 0, noCount = 0, perfectCount = 0;
+    const viceVals = {};
+    VICE_KEYS.forEach(v=>{
+      const val = e ? (e[v]||"") : "";
+      viceVals[v] = val;
+      if(val==="Yes"){ viceStreak[v]+=1; perfectCount++; yesCount++; }
+      else { viceStreak[v]=0; if(val==="No") noCount++; }
+      if(viceStreak[v]>viceLongest[v]) viceLongest[v]=viceStreak[v];
+    });
+    const perfect = perfectCount===VICE_KEYS.length ? 1 : 0;
+    perfectStreak = perfect ? perfectStreak+1 : 0;
+    if(perfectStreak>longestPerfectStreak) longestPerfectStreak = perfectStreak;
+
+    days.push({
+      date:key, dateObj:new Date(d), japa,
+      achv: safeDiv(japa, settings.dailyTarget),
+      active, cum, streak,
+      viceVals, viceStreakSnapshot:Object.assign({},viceStreak),
+      perfect, perfectStreak,
+      mm:e?e.mm||"":"", sm:e?e.sm||"":"", hk:e?e.hk||"":"",
+      hasEntry: !!e
+    });
+  }
+  const byDate = {}; days.forEach(d=>byDate[d.date]=d);
+  _seriesCache = {days, byDate, start, end, longestStreak, viceLongest, longestPerfectStreak};
+  _seriesCacheKey = cacheKey;
+  return _seriesCache;
+}
+function invalidateSeries(){ _seriesCache=null; }
+
+function milestoneStatus(series){
+  const cum = series.days.length ? series.days[series.days.length-1].cum : 0;
+  const list = settings.milestones.slice().sort((a,b)=>a-b);
+  let achievedCount = 0;
+  for(const m of list){ if(cum>=m) achievedCount++; }
+  const next = list.find(m=>m>cum);
+  const latest = list.filter(m=>m<=cum).pop();
+  return {cum, list, achievedCount, next, latest};
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+/* ---------------- router ---------------- */
+let currentPage = "dashboard";
+let entryDate = todayISO();
+let analysisTab = "weekly";
+let analysisWeekEnd = todayISO();
+let analysisMonth = todayISO();
+let analysisYear = new Date().getFullYear();
+let reportsTab = "monthly";
+let motivationPage = "page1";
+
+const PAGES = {
+  dashboard: renderDashboard,
+  entry: renderEntry,
+  analysis: renderAnalysis,
+  discipline: renderDiscipline,
+  milestones: renderMilestones,
+  reports: renderReports,
+  rules: renderRules,
+  motivation: renderMotivation,
+  profiles: renderProfiles,
+  settings: renderSettings
+};
+
+function navigate(page){
+  currentPage = page;
+  document.querySelectorAll(".drawer .nav-item").forEach(b=>b.classList.toggle("active", b.dataset.page===page));
+  document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.toggle("active", b.dataset.page===page));
+  closeDrawer();
+  render();
+  updateNavIndicator();
+  window.scrollTo(0,0);
+}
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  (PAGES[currentPage] || renderDashboard)(app);
+  updateTopbarMeta();
+  animateMalaCount();
+}
+
+/* ---------------- count-up animation for the mala hero number ---------------- */
+let _lastShownMalaValue = null;
+function animateMalaCount(){
+  const node = document.getElementById("malaTodayNum");
+  if(!node) return;
+  const target = Number(node.dataset.value)||0;
+  const from = _lastShownMalaValue===null ? target : _lastShownMalaValue;
+  _lastShownMalaValue = target;
+  if(from===target || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+    node.textContent = numFmt(target); return;
+  }
+  const dur = 500, start = performance.now();
+  function step(now){
+    const p = Math.min(1, (now-start)/dur);
+    const eased = 1 - Math.pow(1-p, 3);
+    node.textContent = numFmt(from + (target-from)*eased);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function openDrawer(){ document.getElementById("drawer").classList.add("open"); document.getElementById("drawerBackdrop").classList.add("open"); }
+function closeDrawer(){ document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBackdrop").classList.remove("open"); }
+
+document.getElementById("menuBtn").addEventListener("click", openDrawer);
+document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+const drawerCloseBtnEl = document.getElementById("drawerCloseBtn");
+if(drawerCloseBtnEl) drawerCloseBtnEl.addEventListener("click", closeDrawer);
+document.querySelectorAll(".drawer .nav-item, .bottomnav button").forEach(b=>{
+  b.addEventListener("click", ()=>navigate(b.dataset.page));
+});
+
+/* ---------------- topbar meta: greeting + date + streak (display only) ---------------- */
+function updateTopbarMeta(){
+  const dateEl = document.getElementById("topbarDate");
+  if(!dateEl) return;
+  const hour = new Date().getHours();
+  const greeting = hour<12 ? "Good morning" : hour<17 ? "Good afternoon" : "Good evening";
+  let streakChip = "";
+  try{
+    const series = computeSeries();
+    const today = series.byDate[todayISO()];
+    const streak = today ? today.streak : 0;
+    if(streak>0) streakChip = `<span class="streak-chip">🔥 ${streak}</span>`;
+  }catch(e){ /* non-fatal display enhancement */ }
+  dateEl.innerHTML = `${greeting} · ${fmtLong(todayDate())} ${streakChip}`;
+}
+
+/* ---------------- bottom nav sliding indicator (display only) ---------------- */
+function updateNavIndicator(){
+  const indicator = document.getElementById("navIndicator");
+  const wrap = document.getElementById("bottomnavInner");
+  if(!indicator || !wrap) return;
+  const activeBtn = wrap.querySelector(`button[data-page="${currentPage}"]`);
+  if(!activeBtn){ indicator.style.opacity = "0"; return; }
+  indicator.style.opacity = "1";
+  indicator.style.left = activeBtn.offsetLeft + "px";
+  indicator.style.width = activeBtn.offsetWidth + "px";
+}
+window.addEventListener("resize", ()=>updateNavIndicator());
+
+/* ---------------- ripple micro-interaction (visual only, no logic change) ---------------- */
+document.addEventListener("pointerdown", ev=>{
+  const target = ev.target.closest(".btn, .icon-btn, .subtabs button, .bottomnav button, .toggle, .vice-toggle button, .nav-item");
+  if(!target) return;
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 1.4;
+  const span = document.createElement("span");
+  span.className = "ripple";
+  span.style.width = span.style.height = size + "px";
+  span.style.left = (ev.clientX - rect.left - size/2) + "px";
+  span.style.top = (ev.clientY - rect.top - size/2) + "px";
+  if(getComputedStyle(target).position === "static") target.style.position = "relative";
+  if(getComputedStyle(target).overflow === "visible") target.style.overflow = "hidden";
+  target.appendChild(span);
+  setTimeout(()=>span.remove(), 600);
+});
+
+/* ---------------- custom modal (replaces window.confirm for a native-app feel) ---------------- */
+function showModal({title, body, confirmLabel="Confirm", cancelLabel="Cancel", danger=false}){
+  return new Promise(resolve=>{
+    const backdrop = document.getElementById("modalBackdrop");
+    const sheet = document.getElementById("modalSheet");
+    sheet.innerHTML = `<h3>${title}</h3><p>${body}</p><div class="modal-actions">
+      <button class="btn secondary block" id="modalCancel">${cancelLabel}</button>
+      <button class="btn ${danger?'danger':''} block" id="modalConfirm">${confirmLabel}</button>
+    </div>`;
+    function cleanup(result){
+      backdrop.classList.remove("open");
+      backdrop.removeEventListener("click", onBackdropClick);
+      resolve(result);
+    }
+    function onBackdropClick(ev){ if(ev.target===backdrop) cleanup(false); }
+    sheet.querySelector("#modalCancel").addEventListener("click", ()=>cleanup(false));
+    sheet.querySelector("#modalConfirm").addEventListener("click", ()=>cleanup(true));
+    backdrop.addEventListener("click", onBackdropClick);
+    backdrop.classList.add("open");
+  });
+}
+
+/* ============================================================
+   DOM helper
+   ============================================================ */
+function el(html){ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function h(strings, ...vals){ return strings.reduce((acc,s,i)=> acc+s+(vals[i]!==undefined?vals[i]:""), ""); }
+
+/* ============================================================
+   PAGE: Dashboard
+   ============================================================ */
+function renderDashboard(app){
+  const series = computeSeries();
+  const today = series.byDate[todayISO()];
+  const ms = milestoneStatus(series);
+  const cum = ms.cum;
+  const lifetimeAchv = safeDiv(cum, settings.lifetimeTarget);
+  const todaysJapa = today ? today.japa : 0;
+  const todaysAchv = safeDiv(todaysJapa, settings.dailyTarget);
+  const currentStreak = today ? today.streak : 0;
+  const longestStreak = series.longestStreak;
+
+  const activeDays = series.days.reduce((s,d)=>s+d.active,0);
+  const avgDaily = safeDiv(cum, series.days.length || 1);
+  const remaining = Math.max(settings.lifetimeTarget - cum, 0);
+  const estCompletion = avgDaily>0 ? addDays(todayDate(), Math.ceil(remaining/avgDaily)) : null;
+  const remainingYears = avgDaily>0 ? (remaining/avgDaily/365) : null;
+
+  const last7 = series.days.slice(-7);
+  const weeklyAvg = safeDiv(last7.reduce((s,d)=>s+d.japa,0), last7.length||1);
+  const now = todayDate();
+  const monthDays = series.days.filter(d=>d.dateObj.getMonth()===now.getMonth() && d.dateObj.getFullYear()===now.getFullYear());
+  const monthlyAvg = safeDiv(monthDays.reduce((s,d)=>s+d.japa,0), monthDays.length||1);
+  const yearDays = series.days.filter(d=>d.dateObj.getFullYear()===now.getFullYear());
+  const yearlyAvg = safeDiv(yearDays.reduce((s,d)=>s+d.japa,0), yearDays.length||1);
+
+  const beadCount = clamp(settings.dailyTarget, 1, 32);
+  const filled = clamp(todaysJapa, 0, beadCount);
+
+  app.appendChild(el(`
+    <div class="page-title"><h1>Master Dashboard</h1><p>Real-time summary of lifetime spiritual progress.</p></div>
+  `));
+
+  const top = el(`<div class="card"></div>`);
+  top.appendChild(el(`
+    <div class="mala-wrap">
+      <div class="mala-ring">
+        <div class="halo"></div>
+        ${malaRingSVG(beadCount, filled)}
+        <div class="mala-center">
+          <div class="n num count-anim" id="malaTodayNum" data-value="${todaysJapa}">${numFmt(todaysJapa)}</div>
+          <div class="lbl">of ${numFmt(settings.dailyTarget)} jap</div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="stat-label">Today's Achievement</div>
+        <div class="stat-value">${pct(todaysAchv)}</div>
+      </div>
+    </div>
+  `));
+  app.appendChild(top);
+
+  app.appendChild(el(`
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Lifetime Target</div><div class="stat-value">${numFmt(settings.lifetimeTarget)}</div></div>
+      <div class="card tight"><div class="stat-label">Lifetime Completed</div><div class="stat-value">${numFmt(cum)}</div></div>
+      <div class="card tight"><div class="stat-label">Remaining Japa</div><div class="stat-value">${numFmt(remaining)}</div></div>
+      <div class="card tight"><div class="stat-label">Lifetime Achievement</div><div class="stat-value">${pct(lifetimeAchv)}</div></div>
+    </div>
+  `));
+
+  const progressCard = el(`<div class="card"><div class="stat-label">Lifetime Progress</div></div>`);
+  progressCard.appendChild(el(`<div class="pbar" style="margin-top:6px;"><div style="width:${clamp(lifetimeAchv*100,0,100)}%"></div></div>`));
+  progressCard.appendChild(el(`<div class="stat-sub" style="margin-top:8px;">${pct(lifetimeAchv)} of ${numFmt(settings.lifetimeTarget)} · Est. completion ${estCompletion?fmtShort(estCompletion)+" "+estCompletion.getFullYear():"N/A"}${remainingYears?` (~${remainingYears.toFixed(1)} yrs)`:""}</div>`));
+  app.appendChild(progressCard);
+
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Weekly Avg</div><div class="stat-value">${avgDaily?weeklyAvg.toFixed(1):"0"}</div></div>
+      <div class="card tight"><div class="stat-label">Monthly Avg</div><div class="stat-value">${monthlyAvg.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Yearly Avg</div><div class="stat-value">${yearlyAvg.toFixed(1)}</div></div>
+    </div>
+  `));
+
+  app.appendChild(el(`
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Active Days</div><div class="stat-value">${numFmt(activeDays)}</div></div>
+      <div class="card tight"><div class="stat-label">Avg Daily Japa</div><div class="stat-value">${avgDaily.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Latest Milestone</div><div class="stat-value" style="font-size:14px;">${ms.latest?numFmt(ms.latest):"None yet"}</div></div>
+      <div class="card tight"><div class="stat-label">Next Milestone</div><div class="stat-value" style="font-size:14px;">${ms.next?numFmt(ms.next):"Complete"}</div></div>
+    </div>
+  `));
+
+  const kaamStreak = {current: today ? today.viceStreakSnapshot.kaam : 0, longest: series.viceLongest.kaam||0};
+  const krodhStreak = {current: today ? today.viceStreakSnapshot.krodh : 0, longest: series.viceLongest.krodh||0};
+  app.appendChild(el(`<div class="section-title">Discipline Streak<div class="rule"></div></div>`));
+  app.appendChild(el(`
+    <div class="card tight">
+      <table class="simple">
+        <thead><tr><th>&nbsp;</th><th class="right">Current</th><th class="right">Best</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Kaam</td><td class="right num">${kaamStreak.current}</td><td class="right num">${kaamStreak.longest}</td></tr>
+          <tr><td>🔥 Krodh</td><td class="right num">${krodhStreak.current}</td><td class="right num">${krodhStreak.longest}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `));
+
+  app.appendChild(el(`<div class="section-title">Previous 7 Days<div class="rule"></div></div>`));
+  const tbl = el(`<div class="card tight"><table class="simple"><thead><tr><th>Date</th><th class="right">Japa</th><th class="right">Achv %</th></tr></thead><tbody></tbody></table></div>`);
+  const tbody = tbl.querySelector("tbody");
+  last7.forEach(d=>{
+    tbody.appendChild(el(`<tr><td>${fmtShort(d.dateObj)}</td><td class="right">${japaBar(d.japa, d.achv)}</td><td class="right num">${pct(d.achv)}</td></tr>`));
+  });
+  if(!last7.length) tbody.appendChild(el(`<tr><td colspan="3" class="empty-note">No entries yet — add today's japa in Daily Entry.</td></tr>`));
+  app.appendChild(tbl);
+
+  app.appendChild(el(`
+    <button class="btn block" style="margin-top:6px;" id="goEntryBtn">Log today's sadhana →</button>
+  `));
+  app.querySelector("#goEntryBtn").addEventListener("click", ()=>{ entryDate = todayISO(); navigate("entry"); });
+}
+
+function malaRingSVG(total, filled){
+  const R = 58, cx=66, cy=66;
+  let dots = "";
+  for(let i=0;i<total;i++){
+    const angle = (i/total)*Math.PI*2 - Math.PI/2;
+    const x = cx + R*Math.cos(angle), y = cy + R*Math.sin(angle);
+    const on = i<filled;
+    const delay = (i*0.09).toFixed(2);
+    dots += `<circle class="${on?'bead-on':''}" style="${on?`animation-delay:${delay}s`:''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${total>20?3.6:5.2}" fill="${on?"var(--accent)":"var(--surface-2)"}" stroke="${on?"var(--accent-2)":"var(--border)"}" stroke-width="1"/>`;
+  }
+  return `<svg viewBox="0 0 132 132"><g class="orbit">${dots}</g></svg>`;
+}
+
+/* ============================================================
+   PAGE: Daily Entry
+   ============================================================ */
+function renderEntry(app){
+  const series = computeSeries();
+  const e = Object.assign({}, getEntry(entryDate));
+  const dObj = parseISO(entryDate);
+  const isFuture = dObj > todayDate();
+
+  app.appendChild(el(`<div class="page-title"><h1>Daily Entry</h1><p>Enter today's japa and discipline data.</p></div>`));
+
+  const nav = el(`
+    <div class="datenav">
+      <button class="icon-btn" id="prevDay">‹</button>
+      <div class="cur"><div class="d">${fmtLong(dObj)}</div><div class="w">${isFuture?"Future date":"Row "+((series.byDate[entryDate]?series.days.indexOf(series.byDate[entryDate]):-1)+1)}</div></div>
+      <button class="icon-btn" id="nextDay">›</button>
+    </div>
+  `);
+  app.appendChild(nav);
+  nav.querySelector("#prevDay").addEventListener("click", ()=>{ entryDate=toISO(addDays(dObj,-1)); render(); });
+  nav.querySelector("#nextDay").addEventListener("click", ()=>{ entryDate=toISO(addDays(dObj,1)); render(); });
+
+  const quickRow = el(`<div class="row" style="margin-bottom:14px;">
+    <input type="date" id="dateJump" value="${entryDate}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);">
+    <button class="btn secondary sm" id="todayBtn">Today</button>
+  </div>`);
+  app.appendChild(quickRow);
+  quickRow.querySelector("#dateJump").addEventListener("change", ev=>{ entryDate = ev.target.value || todayISO(); render(); });
+  quickRow.querySelector("#todayBtn").addEventListener("click", ()=>{ entryDate = todayISO(); render(); });
+
+  const todaySnap = series.byDate[entryDate];
+  const currentJapaVal = Number(e.japa)||0;
+  const remainingToTarget = Math.max(settings.dailyTarget - currentJapaVal, 0);
+  const isViewingToday = entryDate===todayISO();
+  const dayWord = isViewingToday ? "today" : "this day";
+  app.appendChild(el(`
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Achievement %</div><div class="stat-value">${pct(safeDiv(currentJapaVal, settings.dailyTarget))}</div></div>
+      <div class="card tight"><div class="stat-label">Today's Jap</div><div class="stat-value">${numFmt(currentJapaVal)}</div></div>
+    </div>
+  `));
+  app.appendChild(el(`
+    <div class="card tight">
+      <div class="stat-label">Daily Target</div>
+      <div class="stat-value">${numFmt(settings.dailyTarget)}<span style="font-size:11px;color:var(--text-muted);"> jap</span></div>
+      <div class="pbar" style="margin-top:9px;"><div style="width:${clamp(safeDiv(currentJapaVal, settings.dailyTarget)*100,0,100)}%"></div></div>
+      <div class="stat-sub" style="margin-top:7px;">${remainingToTarget>0 ? numFmt(remainingToTarget)+" jap left for "+dayWord : "Target achieved for "+dayWord+" 🎉"}</div>
+    </div>
+  `));
+
+  const form = el(`<div class="card"></div>`);
+
+  form.appendChild(el(`
+    <div class="field">
+      <label>Current Jap</label>
+      <input type="number" min="0" id="f_japa" value="" placeholder="${isViewingToday ? "Jap count right now" : "Jap count to add"}" inputmode="numeric">
+      <div class="stat-sub" style="margin-top:6px;">Adds to ${dayWord}'s total (already logged: ${numFmt(currentJapaVal)})</div>
+    </div>
+  `));
+
+  const yn = ["mm","sm","hk"];
+  const ynLabel = {mm:"MM done", sm:"SM done", hk:"HK done"};
+  const ynRow = el(`<div class="field"><label>Core disciplines</label><div class="toggle-row" id="ynRow"></div></div>`);
+  const ynWrap = ynRow.querySelector("#ynRow");
+  yn.forEach(k=>{
+    const val = e[k]||"";
+    ynWrap.appendChild(el(`<div class="toggle" data-key="${k}" data-val="${val}" style="cursor:pointer;">${ynLabel[k]}<br><b class="num" style="font-size:13px;">${val||"—"}</b></div>`));
+  });
+  form.appendChild(ynRow);
+  ynWrap.querySelectorAll(".toggle").forEach(t=>{
+    t.addEventListener("click", ()=>{
+      const cur = t.dataset.val;
+      const next = cur==="Yes" ? "No" : cur==="No" ? "" : "Yes";
+      t.dataset.val = next;
+      t.querySelector("b").textContent = next||"—";
+      t.classList.remove("yes","no"); t.classList.remove("on");
+      if(next==="Yes"){ t.classList.add("yes","on"); } else if(next==="No"){ t.classList.add("no","on"); }
+    });
+    if(t.dataset.val==="Yes") t.classList.add("yes","on");
+    if(t.dataset.val==="No") t.classList.add("no","on");
+  });
+
+  form.appendChild(el(`
+    <div class="row">
+      <div class="field"><label>Wake-up</label><input type="time" id="f_wake" value="${escapeHtml(e.wake)}"></div>
+      <div class="field"><label>Sleep</label><input type="time" id="f_sleep" value="${escapeHtml(e.sleep)}"></div>
+    </div>
+  `));
+  form.appendChild(el(`
+    <div class="row">
+      <div class="field"><label>Exercise</label><input type="text" id="f_exercise" placeholder="e.g. Yes / type" value="${escapeHtml(e.exercise)}"></div>
+      <div class="field"><label>Muscle group</label><input type="text" id="f_muscle" placeholder="e.g. Legs" value="${escapeHtml(e.muscleGrp)}"></div>
+    </div>
+  `));
+  form.appendChild(el(`
+    <div class="row">
+      <div class="field"><label>Duration (min)</label><input type="number" min="0" id="f_duration" value="${e.duration||""}"></div>
+      <div class="field"><label>Screen (hrs)</label><input type="number" min="0" step="0.1" id="f_screen" value="${e.screen||""}"></div>
+    </div>
+  `));
+  form.appendChild(el(`
+    <div class="field"><label>Notes</label><textarea id="f_notes" placeholder="Anything worth remembering about today...">${escapeHtml(e.notes)}</textarea></div>
+  `));
+
+  app.appendChild(form);
+
+  app.appendChild(el(`<div class="section-title">Nine Disciplines <span style="font-size:11px;color:var(--text-muted);font-weight:400;">(mark each Yes if avoided today)</span><div class="rule"></div></div>`));
+  const viceCard = el(`<div class="card tight"><div class="vice-grid" id="viceGrid"></div></div>`);
+  const grid = viceCard.querySelector("#viceGrid");
+  VICE_KEYS.forEach(v=>{
+    const val = e[v]||"";
+    grid.appendChild(el(`
+      <div class="vice-item" data-key="${v}" data-value="${val}">
+        <div class="name">${VICE_LABELS[v]}</div>
+        <div class="vice-toggle">
+          <button data-set="Yes" class="${val==='Yes'?'on-yes':''}">Yes</button>
+          <button data-set="No" class="${val==='No'?'on-no':''}">No</button>
+        </div>
+      </div>
+    `));
+  });
+  grid.querySelectorAll(".vice-item").forEach(item=>{
+    item.querySelectorAll("button").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const wantVal = btn.dataset.set;
+        const already = btn.classList.contains("on-yes")||btn.classList.contains("on-no");
+        item.dataset.value = already ? "" : wantVal;
+        item.querySelectorAll("button").forEach(b=>b.classList.remove("on-yes","on-no"));
+        if(!already){ btn.classList.add(wantVal==="Yes"?"on-yes":"on-no"); }
+      });
+    });
+  });
+  app.appendChild(viceCard);
+
+  app.appendChild(el(`<button class="btn block" id="saveEntryBtn" style="margin-top:4px;">Save entry</button>`));
+
+  app.querySelector("#saveEntryBtn").addEventListener("click", ()=>{
+    const entryYear = dObj.getFullYear();
+    if(entryYear > todayDate().getFullYear()+5){
+      toast("That date is far in the future — please check the year"); return;
+    }
+    const prevJapa = Number(e.japa)||0;
+    const justEntered = Math.max(0, Math.round(Number(form.querySelector("#f_japa").value)||0));
+    const rec = {
+      japa: prevJapa + justEntered,
+      mm: ynWrap.querySelector('[data-key="mm"]').dataset.val||"",
+      sm: ynWrap.querySelector('[data-key="sm"]').dataset.val||"",
+      hk: ynWrap.querySelector('[data-key="hk"]').dataset.val||"",
+      wake: form.querySelector("#f_wake").value||"",
+      sleep: form.querySelector("#f_sleep").value||"",
+      exercise: form.querySelector("#f_exercise").value||"",
+      muscleGrp: form.querySelector("#f_muscle").value||"",
+      duration: form.querySelector("#f_duration").value ? Math.max(0, Number(form.querySelector("#f_duration").value)||0) : "",
+      screen: form.querySelector("#f_screen").value ? Math.max(0, Number(form.querySelector("#f_screen").value)||0) : "",
+      notes: form.querySelector("#f_notes").value||""
+    };
+    VICE_KEYS.forEach(v=>{
+      const item = grid.querySelector(`.vice-item[data-key="${v}"]`);
+      rec[v] = item.dataset.value || "";
+    });
+    entries[entryDate] = rec;
+    persistEntries();
+    invalidateSeries();
+    const justHitTarget = entryDate===todayISO() && prevJapa < settings.dailyTarget && rec.japa >= settings.dailyTarget && settings.dailyTarget>0;
+    if(justHitTarget){
+      toast("🎉 Daily target reached — jai ho!");
+      celebrate(form);
+    } else {
+      toast("Saved · "+fmtShort(dObj));
+    }
+    render();
+  });
+}
+
+/* ============================================================
+   PAGE: Analysis
+   ============================================================ */
+function renderAnalysis(app){
+  app.appendChild(el(`<div class="page-title"><h1>Analysis</h1><p>Weekly, monthly, yearly and lifetime insight — fully automatic.</p></div>`));
+  const tabs = el(`
+    <div class="subtabs">
+      <button data-t="weekly">Weekly</button>
+      <button data-t="monthly">Monthly</button>
+      <button data-t="yearly">Yearly</button>
+      <button data-t="lifetime">Lifetime</button>
+      <button data-t="trends">Trends</button>
+    </div>
+  `);
+  app.appendChild(tabs);
+  tabs.querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.t===analysisTab);
+    b.addEventListener("click", ()=>{ analysisTab=b.dataset.t; render(); });
+  });
+
+  const series = computeSeries();
+  if(analysisTab==="weekly") renderWeeklyAnalysis(app, series);
+  else if(analysisTab==="monthly") renderMonthlyAnalysis(app, series);
+  else if(analysisTab==="yearly") renderYearlyAnalysis(app, series);
+  else if(analysisTab==="trends") renderTrendsAnalysis(app, series);
+  else renderLifetimeAnalysis(app, series);
+}
+
+/* ============================================================
+   TRENDS — cumulative growth curve + pace-based forecast
+   (new: a real velocity/trend view, distinct from the period bars)
+   ============================================================ */
+function renderTrendsAnalysis(app, series){
+  const days = series.days;
+  if(days.length < 2){
+    app.appendChild(el(`<div class="card"><div class="empty-note">Log a few days of japa to unlock your growth trend chart.</div></div>`));
+    return;
+  }
+  const windowDays = Math.min(60, days.length);
+  const recent = days.slice(-windowDays);
+  const last30 = days.slice(-30);
+  const paceSet = last30.length ? last30 : recent;
+  const pace = safeDiv(paceSet.reduce((s,d)=>s+d.japa,0), paceSet.length);
+  const projectDays = 30;
+
+  app.appendChild(el(`<div class="section-title">Growth curve — last ${windowDays} days<div class="rule"></div></div>`));
+  const chartCard = el(`<div class="card tight"></div>`);
+  chartCard.appendChild(el(growthChartSVG(recent, pace, projectDays)));
+  app.appendChild(chartCard);
+
+  const target = settings.lifetimeTarget;
+  const cumNow = days[days.length-1].cum;
+  const remaining = Math.max(target - cumNow, 0);
+  const daysToTarget = pace>0 ? Math.ceil(remaining/pace) : null;
+  const etaDate = daysToTarget!==null ? addDays(todayDate(), daysToTarget) : null;
+
+  app.appendChild(el(`
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Current Pace (30d avg)</div><div class="stat-value">${pace.toFixed(1)}<span style="font-size:11px;color:var(--text-muted);"> /day</span></div></div>
+      <div class="card tight"><div class="stat-label">Projected Target ETA</div><div class="stat-value" style="font-size:14px;">${etaDate?fmtShort(etaDate)+" "+etaDate.getFullYear():"—"}</div></div>
+    </div>
+    <div class="card tight"><div class="stat-sub">Solid line = actual cumulative japa. Dashed line = ${projectDays}-day forward projection at your current pace. If the dashed line's slope is flatter than you'd like, raising your daily target or logging more consistently will steepen it.</div></div>
+  `));
+}
+
+/* Lightweight dependency-free SVG line chart: cumulative + projection */
+function growthChartSVG(recent, pace, projectDays){
+  const W=600, H=220, padL=44, padR=14, padT=14, padB=26;
+  const innerW = W-padL-padR, innerH = H-padT-padB;
+  const baseline = recent[0].cum - recent[0].japa; // cum value just before window starts
+  const actualPts = recent.map((d,i)=>({x:i, y:d.cum}));
+  const lastCum = actualPts[actualPts.length-1].y;
+  const projPts = [];
+  for(let i=1;i<=projectDays;i++){ projPts.push({x: recent.length-1+i, y: lastCum + pace*i}); }
+  const allYs = actualPts.concat(projPts).map(p=>p.y).concat([baseline]);
+  const minY = Math.min(...allYs), maxY = Math.max(...allYs);
+  const totalX = recent.length-1+projectDays;
+  const sx = x => padL + (totalX? x/totalX : 0)*innerW;
+  const sy = y => padT + innerH - (maxY>minY ? (y-minY)/(maxY-minY) : 0)*innerH;
+
+  const actualPath = actualPts.map((p,i)=>`${i===0?"M":"L"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+  const projPath = [actualPts[actualPts.length-1], ...projPts].map((p,i)=>`${i===0?"M":"L"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+  const areaPath = `${actualPath} L${sx(actualPts[actualPts.length-1].x).toFixed(1)},${sy(minY).toFixed(1)} L${sx(0).toFixed(1)},${sy(minY).toFixed(1)} Z`;
+
+  // y-axis gridlines (3 lines)
+  let grid = "";
+  for(let g=0; g<=2; g++){
+    const val = minY + (maxY-minY)*(g/2);
+    const y = sy(val);
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1"/>`;
+    grid += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--text-faint)" font-family="var(--font-mono)">${numFmt(val)}</text>`;
+  }
+  // x-axis labels: first day, today, +projectDays
+  const todayLbl = fmtShort(recent[recent.length-1].dateObj);
+  const futureLbl = fmtShort(addDays(recent[recent.length-1].dateObj, projectDays));
+  const startLbl = fmtShort(recent[0].dateObj);
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" preserveAspectRatio="xMidYMid meet">
+    ${grid}
+    <path d="${areaPath}" fill="url(#gchGrad)" opacity="0.35"/>
+    <defs>
+      <linearGradient id="gchGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${actualPath}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${projPath}" fill="none" stroke="var(--accent-3)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+    <circle cx="${sx(actualPts[actualPts.length-1].x).toFixed(1)}" cy="${sy(lastCum).toFixed(1)}" r="4" fill="var(--accent)"/>
+    <text x="${padL}" y="${H-6}" font-size="9.5" fill="var(--text-faint)" font-family="var(--font-body)">${startLbl}</text>
+    <text x="${sx(recent.length-1).toFixed(1)}" y="${H-6}" font-size="9.5" text-anchor="middle" fill="var(--text-faint)" font-family="var(--font-body)">${todayLbl}</text>
+    <text x="${W-padR}" y="${H-6}" font-size="9.5" text-anchor="end" fill="var(--accent-3)" font-family="var(--font-body)">${futureLbl}</text>
+  </svg>`;
+}
+
+function renderWeeklyAnalysis(app, series){
+  const wrap = el(`<div class="field"><label>Week ending</label><input type="date" id="weekEnd" value="${analysisWeekEnd}"></div>`);
+  app.appendChild(wrap);
+  wrap.querySelector("#weekEnd").addEventListener("change", ev=>{ analysisWeekEnd = ev.target.value||todayISO(); render(); });
+
+  const end = parseISO(analysisWeekEnd);
+  const start = addDays(end,-6);
+  const prevStart = addDays(start,-7), prevEnd = addDays(end,-7);
+  const inRange = (d,s,e2)=> d>=s && d<=e2;
+  const weekDays = series.days.filter(d=>inRange(d.dateObj, start, end));
+  const prevDays = series.days.filter(d=>inRange(d.dateObj, prevStart, prevEnd));
+  const total = weekDays.reduce((s,d)=>s+d.japa,0);
+  const prevTotal = prevDays.reduce((s,d)=>s+d.japa,0);
+  const avg = safeDiv(total,7);
+  const achv = safeDiv(total, settings.dailyTarget*7);
+  const trend = total>prevTotal?"Improving":total<prevTotal?"Declining":"Steady";
+  const mmComp = safeDiv(weekDays.filter(d=>d.mm==="Yes").length,7);
+  const smhkComp = safeDiv(weekDays.filter(d=>d.sm==="Yes"&&d.hk==="Yes").length,7);
+
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Weekly Total</div><div class="stat-value">${numFmt(total)}</div></div>
+      <div class="card tight"><div class="stat-label">Weekly Avg</div><div class="stat-value">${avg.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Achv %</div><div class="stat-value">${pct(achv)}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Trend vs prior week</div><div class="stat-value" style="font-size:15px;">
+        <span class="pill ${trend==='Improving'?'good':trend==='Declining'?'bad':'neutral'}">${trend}</span></div></div>
+      <div class="card tight"><div class="stat-label">MM / SM+HK compliance</div><div class="stat-value" style="font-size:15px;">${pct(mmComp)} · ${pct(smhkComp)}</div></div>
+    </div>
+  `));
+
+  app.appendChild(el(`<div class="section-title">Daily comparison<div class="rule"></div></div>`));
+  const tbl = el(`<div class="card tight"><table class="simple"><thead><tr><th>Date</th><th class="right">Japa</th><th class="right">Achv %</th></tr></thead><tbody></tbody></table></div>`);
+  const tbody = tbl.querySelector("tbody");
+  for(let d=new Date(start); d<=end; d=addDays(d,1)){
+    const key = toISO(d); const rec = series.byDate[key];
+    tbody.appendChild(el(`<tr><td>${fmtShort(d)}</td><td class="right">${japaBar(rec?rec.japa:0, rec?rec.achv:0)}</td><td class="right num">${rec?pct(rec.achv):"0.0%"}</td></tr>`));
+  }
+  app.appendChild(tbl);
+}
+
+function renderMonthlyAnalysis(app, series){
+  const wrap = el(`<div class="field"><label>Month</label><input type="date" id="monthPick" value="${analysisMonth}"></div>`);
+  app.appendChild(wrap);
+  wrap.querySelector("#monthPick").addEventListener("change", ev=>{ analysisMonth = ev.target.value||todayISO(); render(); });
+
+  const anchor = parseISO(analysisMonth);
+  const monthStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const monthEnd = eomonth(anchor);
+  const monthDays = series.days.filter(d=>d.dateObj>=monthStart && d.dateObj<=monthEnd);
+  const total = monthDays.reduce((s,d)=>s+d.japa,0);
+  const daysInMonth = monthEnd.getDate();
+  const avgPerDay = safeDiv(total, daysInMonth);
+  const achv = safeDiv(total, settings.dailyTarget*daysInMonth);
+  const activeMonthDays = monthDays.filter(d=>d.japa>0);
+  let bestDay=null, lowestDay=null;
+  activeMonthDays.forEach(d=>{ if(!bestDay||d.japa>bestDay.japa) bestDay=d; if(!lowestDay||d.japa<lowestDay.japa) lowestDay=d; });
+  const perfectDays = monthDays.filter(d=>d.perfect).length;
+
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Monthly Total</div><div class="stat-value">${numFmt(total)}</div></div>
+      <div class="card tight"><div class="stat-label">Avg / Day</div><div class="stat-value">${avgPerDay.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Achv %</div><div class="stat-value">${pct(achv)}</div></div>
+    </div>
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Best Day</div><div class="stat-value" style="font-size:13.5px;">${bestDay?fmtShort(bestDay.dateObj)+" ("+numFmt(bestDay.japa)+")":"N/A"}</div></div>
+      <div class="card tight"><div class="stat-label">Lowest Active Day</div><div class="stat-value" style="font-size:13.5px;">${lowestDay?fmtShort(lowestDay.dateObj)+" ("+numFmt(lowestDay.japa)+")":"N/A"}</div></div>
+      <div class="card tight"><div class="stat-label">Perfect Days</div><div class="stat-value">${perfectDays}</div></div>
+    </div>
+  `));
+
+  app.appendChild(el(`<div class="section-title">Calendar heat map<div class="rule"></div></div>`));
+  const heatCard = el(`<div class="card tight"></div>`);
+  const grid = el(`<div class="heatgrid"></div>`);
+  DOW.forEach(d=>grid.appendChild(el(`<div class="dow">${d}</div>`)));
+  const firstDow = monthStart.getDay();
+  for(let i=0;i<firstDow;i++) grid.appendChild(el(`<div class="heatcell empty"></div>`));
+  for(let day=1; day<=daysInMonth; day++){
+    const d = new Date(anchor.getFullYear(), anchor.getMonth(), day);
+    const key = toISO(d);
+    const rec = series.byDate[key];
+    const a = rec ? rec.achv : 0;
+    let cls = "h0";
+    if(a>=1) cls="h3"; else if(a>=0.5) cls="h2"; else if(a>0) cls="h1";
+    const isToday = key===todayISO();
+    grid.appendChild(el(`<div class="heatcell ${cls} ${isToday?'today':''}" title="${key}: ${rec?numFmt(rec.japa):0}">
+      <div class="hc-day">${day}</div>
+      <div class="hc-japa" style="color:${achvFontColor(a)};">${rec?numFmt(rec.japa):0}</div>
+    </div>`));
+  }
+  heatCard.appendChild(grid);
+  app.appendChild(heatCard);
+
+  app.appendChild(el(`<div class="section-title">Weekly totals (within month)<div class="rule"></div></div>`));
+  const wtbl = el(`<div class="card tight"><table class="simple"><thead><tr><th>Week</th><th class="right">Total Japa</th><th class="right">Achv %</th></tr></thead><tbody></tbody></table></div>`);
+  const wtbody = wtbl.querySelector("tbody");
+  for(let w=0; w<5; w++){
+    const wStart = addDays(monthStart, w*7);
+    if(wStart>monthEnd) break;
+    const wEnd = new Date(Math.min(addDays(wStart,6).getTime(), monthEnd.getTime()));
+    const wDaysInRange = monthDays.filter(d=>d.dateObj>=wStart && d.dateObj<=wEnd);
+    const wTotal = wDaysInRange.reduce((s,d)=>s+d.japa,0);
+    const wAchv = safeDiv(wTotal, settings.dailyTarget*wDaysInRange.length);
+    wtbody.appendChild(el(`<tr><td>Week ${w+1}</td><td class="right">${japaBar(wTotal, wAchv)}</td><td class="right num">${pct(wAchv)}</td></tr>`));
+  }
+  app.appendChild(wtbl);
+
+  const mmYes = monthDays.filter(d=>d.mm==="Yes").length;
+  const smYes = monthDays.filter(d=>d.sm==="Yes").length;
+  const hkYes = monthDays.filter(d=>d.hk==="Yes").length;
+  const activeCount = monthDays.filter(d=>d.active).length;
+  app.appendChild(el(`<div class="section-title">Auto-generated summary<div class="rule"></div></div>`));
+  app.appendChild(el(`<div class="card">
+    <div style="font-size:13.5px; line-height:1.9;">
+      Japa target achieved: <b class="num">${activeCount}</b>/${daysInMonth} days<br>
+      MM success: <b class="num">${pct(safeDiv(mmYes,daysInMonth))}</b><br>
+      SM success: <b class="num">${pct(safeDiv(smYes,daysInMonth))}</b><br>
+      HK success: <b class="num">${pct(safeDiv(hkYes,daysInMonth))}</b><br>
+      Perfect days: <b class="num">${perfectDays}</b><br>
+      Monthly achievement: <b class="num">${pct(achv)}</b>
+    </div>
+  </div>`));
+}
+
+function renderYearlyAnalysis(app, series){
+  const wrap = el(`<div class="field"><label>Year</label><input type="number" id="yearPick" value="${analysisYear}"></div>`);
+  app.appendChild(wrap);
+  wrap.querySelector("#yearPick").addEventListener("change", ev=>{ analysisYear = Number(ev.target.value)||new Date().getFullYear(); render(); });
+
+  const yearDays = series.days.filter(d=>d.dateObj.getFullYear()===analysisYear);
+  const total = yearDays.reduce((s,d)=>s+d.japa,0);
+  const activeDays = yearDays.filter(d=>d.active).length;
+  const daysCount = yearDays.length || 1;
+  const avgPerDay = safeDiv(total, daysCount);
+  const monthlyAvg = safeDiv(total, 12);
+  const achv = safeDiv(total, settings.dailyTarget*daysCount);
+
+  const yStart = new Date(analysisYear,0,1), yEnd = new Date(analysisYear,11,31);
+  const cumAtStart = series.byDate[toISO(addDays(yStart,-1))]?.cum || 0;
+  const cumAtEnd = yearDays.length ? yearDays[yearDays.length-1].cum : cumAtStart;
+  const list = settings.milestones;
+  const msThisYear = list.filter(m=>m>cumAtStart && m<=cumAtEnd).length;
+
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Year Total</div><div class="stat-value">${numFmt(total)}</div></div>
+      <div class="card tight"><div class="stat-label">Monthly Avg</div><div class="stat-value">${monthlyAvg.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Active Days</div><div class="stat-value">${activeDays}</div></div>
+    </div>
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Avg / Day</div><div class="stat-value">${avgPerDay.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Achv %</div><div class="stat-value">${pct(achv)}</div></div>
+      <div class="card tight"><div class="stat-label">Milestones (yr)</div><div class="stat-value">${msThisYear}</div></div>
+    </div>
+  `));
+
+  app.appendChild(el(`<div class="section-title">Jan – Dec comparison<div class="rule"></div></div>`));
+  const monthlyTotals = MONTHS.map((name,i)=>{
+    const mStart = new Date(analysisYear,i,1), mEnd = eomonth(mStart);
+    const t = yearDays.filter(d=>d.dateObj>=mStart && d.dateObj<=mEnd).reduce((s,d)=>s+d.japa,0);
+    return {name, t};
+  });
+  const maxT = Math.max(1, ...monthlyTotals.map(m=>m.t));
+  const chart = el(`<div class="card"><div class="barchart"></div></div>`);
+  const bc = chart.querySelector(".barchart");
+  monthlyTotals.forEach(m=>{
+    bc.appendChild(el(`<div class="bar"><div class="fill" style="height:${clamp(m.t/maxT*100,1,100)}%"></div><div class="lbl">${m.name.slice(0,3)}</div></div>`));
+  });
+  app.appendChild(chart);
+
+  let best=monthlyTotals[0], low=monthlyTotals[0];
+  monthlyTotals.forEach(m=>{ if(m.t>best.t) best=m; if(m.t<low.t) low=m; });
+  app.appendChild(el(`
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Best Month</div><div class="stat-value" style="font-size:14px;">${best.name} (${numFmt(best.t)})</div></div>
+      <div class="card tight"><div class="stat-label">Lowest Month</div><div class="stat-value" style="font-size:14px;">${low.name} (${numFmt(low.t)})</div></div>
+    </div>
+  `));
+}
+
+function renderLifetimeAnalysis(app, series){
+  const cum = series.days.length ? series.days[series.days.length-1].cum : 0;
+  const activeDays = series.days.reduce((s,d)=>s+d.active,0);
+  const avg = safeDiv(cum, series.days.length||1);
+  const achv = safeDiv(cum, settings.lifetimeTarget);
+  const remaining = Math.max(settings.lifetimeTarget-cum,0);
+  const est = avg>0 ? addDays(todayDate(), Math.ceil(remaining/avg)) : null;
+
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Lifetime Total</div><div class="stat-value">${numFmt(cum)}</div></div>
+      <div class="card tight"><div class="stat-label">Lifetime Avg</div><div class="stat-value">${avg.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Active Days</div><div class="stat-value">${activeDays}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Progress %</div><div class="stat-value">${pct(achv)}</div></div>
+      <div class="card tight"><div class="stat-label">Est. Completion</div><div class="stat-value" style="font-size:14px;">${est?fmtShort(est)+" "+est.getFullYear():"N/A"}</div></div>
+    </div>
+  `));
+
+  app.appendChild(el(`<div class="section-title">Year-wise comparison<div class="rule"></div></div>`));
+  const startYear = parseISO(settings.startDate).getFullYear();
+  const thisYear = new Date().getFullYear();
+  const tbl = el(`<div class="card tight"><table class="simple"><thead><tr><th>Year</th><th class="right">Total Japa</th></tr></thead><tbody></tbody></table></div>`);
+  const tbody = tbl.querySelector("tbody");
+  for(let y=startYear; y<=Math.max(thisYear, startYear); y++){
+    const t = series.days.filter(d=>d.dateObj.getFullYear()===y).reduce((s,d)=>s+d.japa,0);
+    tbody.appendChild(el(`<tr><td>${y}</td><td class="right num">${numFmt(t)}</td></tr>`));
+  }
+  app.appendChild(tbl);
+}
+
+/* ============================================================
+   PAGE: Discipline
+   ============================================================ */
+function renderDiscipline(app){
+  app.appendChild(el(`<div class="page-title"><h1>Discipline</h1><p>Long-term consistency tracking — fully automatic.</p></div>`));
+  const series = computeSeries();
+  const today = series.byDate[todayISO()];
+  const last30 = addDays(todayDate(), -30);
+  const prior30start = addDays(todayDate(), -60);
+  const prior30end = addDays(todayDate(), -30);
+
+  const tbl = el(`<div class="card tight"><table class="simple">
+    <thead><tr><th>Discipline</th><th class="right">Streak</th><th class="right">Best</th><th class="right">Rate</th><th class="right">Trend</th></tr></thead>
+    <tbody></tbody></table></div>`);
+  const tbody = tbl.querySelector("tbody");
+  VICE_KEYS.forEach(v=>{
+    const curStreak = today ? today.viceStreakSnapshot[v] : 0;
+    const longest = series.viceLongest[v]||0;
+    const yes = series.days.filter(d=>d.viceVals[v]==="Yes").length;
+    const no = series.days.filter(d=>d.viceVals[v]==="No").length;
+    const rate = safeDiv(yes, yes+no);
+    const recent = series.days.filter(d=>d.dateObj>last30 && d.dateObj<=todayDate());
+    const prior = series.days.filter(d=>d.dateObj>prior30start && d.dateObj<=prior30end);
+    const recentRate = safeDiv(recent.filter(d=>d.viceVals[v]==="Yes").length, 30);
+    const priorRate = safeDiv(prior.filter(d=>d.viceVals[v]==="Yes").length, 30);
+    const trend = recentRate>priorRate?"Improving":recentRate<priorRate?"Declining":"Steady";
+    tbody.appendChild(el(`<tr>
+      <td>${VICE_LABELS[v]}</td>
+      <td class="right num">${curStreak}</td>
+      <td class="right num">${longest}</td>
+      <td class="right num">${pct(rate)}</td>
+      <td class="right"><span class="pill ${trend==='Improving'?'good':trend==='Declining'?'bad':'neutral'}" style="font-size:10px;">${trend}</span></td>
+    </tr>`));
+  });
+  app.appendChild(tbl);
+
+  const perfectDays = series.days.filter(d=>d.perfect).length;
+  const activeDays = series.days.filter(d=>d.active).length;
+  const overallRate = safeDiv(perfectDays, activeDays||1);
+  const curPerfectStreak = today ? today.perfectStreak : 0;
+
+  app.appendChild(el(`<div class="section-title">Perfect discipline<div class="rule"></div></div>`));
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Perfect Days</div><div class="stat-value">${perfectDays}</div></div>
+      <div class="card tight"><div class="stat-label">Success Rate</div><div class="stat-value">${pct(overallRate)}</div></div>
+      <div class="card tight"><div class="stat-label">Current Streak</div><div class="stat-value">${curPerfectStreak}</div></div>
+    </div>
+  `));
+}
+
+/* ============================================================
+   PAGE: Milestones
+   ============================================================ */
+function renderMilestones(app){
+  app.appendChild(el(`<div class="page-title"><h1>Milestones</h1><p>Automatically tracked from cumulative lifetime japa.</p></div>`));
+  const series = computeSeries();
+  const ms = milestoneStatus(series);
+  const nextProgress = ms.next ? safeDiv(ms.cum, ms.next) : 1;
+
+  app.appendChild(el(`
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Achieved</div><div class="stat-value">${ms.achievedCount} / ${ms.list.length}</div></div>
+      <div class="card tight"><div class="stat-label">Next Milestone</div><div class="stat-value" style="font-size:15px;">${ms.next?numFmt(ms.next):"Complete"}</div></div>
+    </div>
+  `));
+  const pcard = el(`<div class="card"><div class="stat-label">Progress to next milestone</div></div>`);
+  pcard.appendChild(el(`<div class="pbar" style="margin-top:6px;"><div style="width:${clamp(nextProgress*100,0,100)}%"></div></div>`));
+  pcard.appendChild(el(`<div class="stat-sub" style="margin-top:6px;">${pct(nextProgress)}</div>`));
+  app.appendChild(pcard);
+
+  app.appendChild(el(`<div class="section-title">Timeline<div class="rule"></div></div>`));
+  const list = el(`<div class="card tight"></div>`);
+  ms.list.forEach((target,i)=>{
+    const achieved = ms.cum>=target;
+    const progress = clamp(safeDiv(ms.cum,target),0,1);
+    let completionDate = "Not yet";
+    if(achieved){
+      const day = series.days.find(d=>d.cum>=target);
+      if(day) completionDate = fmtShort(day.dateObj)+" "+day.dateObj.getFullYear();
+    }
+    list.appendChild(el(`
+      <div class="milestone-item ${achieved?'achieved':''}">
+        <div class="mi-num">${i+1}</div>
+        <div class="mi-body">
+          <div class="mi-target">${numFmt(target)}</div>
+          <div class="mi-meta">${achieved?"Achieved · "+completionDate:pct(progress)+" complete"}</div>
+        </div>
+        <div>${achieved?'<span class="pill good">Done</span>':'<span class="pill neutral">Pending</span>'}</div>
+      </div>
+    `));
+  });
+  app.appendChild(list);
+}
+
+/* ============================================================
+   PAGE: Reports
+   ============================================================ */
+function renderReports(app){
+  app.appendChild(el(`<div class="page-title"><h1>Reports</h1><p>Print-ready monthly, yearly and lifetime summaries.</p></div>`));
+  const tabs = el(`<div class="subtabs no-print">
+      <button data-t="monthly">Monthly</button>
+      <button data-t="yearly">Yearly</button>
+      <button data-t="lifetime">Lifetime</button>
+    </div>`);
+  app.appendChild(tabs);
+  tabs.querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.t===reportsTab);
+    b.addEventListener("click", ()=>{ reportsTab=b.dataset.t; render(); });
+  });
+
+  const series = computeSeries();
+  if(reportsTab==="monthly") reportMonthly(app, series);
+  else if(reportsTab==="yearly") reportYearly(app, series);
+  else reportLifetime(app, series);
+
+  app.appendChild(el(`<button class="btn secondary block no-print" id="printBtn" style="margin-top:10px;">Print / Export as PDF</button>`));
+  app.querySelector("#printBtn").addEventListener("click", ()=>window.print());
+}
+
+function reportMonthly(app, series){
+  const wrap = el(`<div class="field no-print"><label>Month</label><input type="date" id="repMonth" value="${analysisMonth}"></div>`);
+  app.appendChild(wrap);
+  wrap.querySelector("#repMonth").addEventListener("change", ev=>{ analysisMonth=ev.target.value||todayISO(); render(); });
+
+  const anchor = parseISO(analysisMonth);
+  const monthStart = new Date(anchor.getFullYear(),anchor.getMonth(),1), monthEnd = eomonth(anchor);
+  const monthDays = series.days.filter(d=>d.dateObj>=monthStart && d.dateObj<=monthEnd);
+  const total = monthDays.reduce((s,d)=>s+d.japa,0);
+  const daysInMonth = monthEnd.getDate();
+  const target = settings.dailyTarget*daysInMonth;
+
+  app.appendChild(el(`<h2>${fmtMonthYear(anchor)}</h2>`));
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Total Japa</div><div class="stat-value">${numFmt(total)}</div></div>
+      <div class="card tight"><div class="stat-label">Daily Target</div><div class="stat-value">${numFmt(settings.dailyTarget)}</div></div>
+      <div class="card tight"><div class="stat-label">Monthly Target</div><div class="stat-value">${numFmt(target)}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Achievement %</div><div class="stat-value">${pct(safeDiv(total,target))}</div></div>
+      <div class="card tight"><div class="stat-label">Avg / Day</div><div class="stat-value">${safeDiv(total,daysInMonth).toFixed(1)}</div></div>
+    </div>
+  `));
+  const tbl = el(`<div class="card tight"><table class="simple"><thead><tr><th>Date</th><th class="right">Japa</th><th class="right">Achv%</th><th class="center">MM</th><th class="center">SM</th><th class="center">HK</th></tr></thead><tbody></tbody></table></div>`);
+  const tbody = tbl.querySelector("tbody");
+  monthDays.forEach(d=>{
+    tbody.appendChild(el(`<tr><td>${fmtShort(d.dateObj)}</td><td class="right num">${numFmt(d.japa)}</td><td class="right num">${pct(d.achv)}</td><td class="center">${d.mm||"-"}</td><td class="center">${d.sm||"-"}</td><td class="center">${d.hk||"-"}</td></tr>`));
+  });
+  app.appendChild(tbl);
+}
+
+function reportYearly(app, series){
+  const wrap = el(`<div class="field no-print"><label>Year</label><input type="number" id="repYear" value="${analysisYear}"></div>`);
+  app.appendChild(wrap);
+  wrap.querySelector("#repYear").addEventListener("change", ev=>{ analysisYear=Number(ev.target.value)||new Date().getFullYear(); render(); });
+
+  const yearDays = series.days.filter(d=>d.dateObj.getFullYear()===analysisYear);
+  const total = yearDays.reduce((s,d)=>s+d.japa,0);
+  const daysCount = (new Date(analysisYear,11,31)-new Date(analysisYear,0,1))/86400000+1;
+  const target = settings.dailyTarget*daysCount;
+  const best = yearDays.reduce((m,d)=>d.japa>(m?m.japa:-1)?d:m, null);
+
+  app.appendChild(el(`<h2>${analysisYear} Annual Report</h2>`));
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Year Total</div><div class="stat-value">${numFmt(total)}</div></div>
+      <div class="card tight"><div class="stat-label">Yearly Target</div><div class="stat-value">${numFmt(target)}</div></div>
+      <div class="card tight"><div class="stat-label">Achv %</div><div class="stat-value">${pct(safeDiv(total,target))}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Best Day</div><div class="stat-value" style="font-size:14px;">${best?numFmt(best.japa)+" ("+fmtShort(best.dateObj)+")":"N/A"}</div></div>
+      <div class="card tight"><div class="stat-label">Avg / Day</div><div class="stat-value">${safeDiv(total,daysCount).toFixed(1)}</div></div>
+    </div>
+  `));
+  const tbl = el(`<div class="card tight"><table class="simple"><thead><tr><th>Month</th><th class="right">Total Japa</th></tr></thead><tbody></tbody></table></div>`);
+  const tbody = tbl.querySelector("tbody");
+  MONTHS.forEach((name,i)=>{
+    const mStart=new Date(analysisYear,i,1), mEnd=eomonth(mStart);
+    const t = yearDays.filter(d=>d.dateObj>=mStart && d.dateObj<=mEnd).reduce((s,d)=>s+d.japa,0);
+    tbody.appendChild(el(`<tr><td>${name}</td><td class="right num">${numFmt(t)}</td></tr>`));
+  });
+  app.appendChild(tbl);
+}
+
+function reportLifetime(app, series){
+  const cum = series.days.length?series.days[series.days.length-1].cum:0;
+  const activeDays = series.days.filter(d=>d.active).length;
+  const avg = safeDiv(cum, series.days.length||1);
+  const today = series.byDate[todayISO()];
+  const ms = milestoneStatus(series);
+  const remaining = Math.max(settings.lifetimeTarget-cum,0);
+  const est = avg>0?addDays(todayDate(), Math.ceil(remaining/avg)):null;
+
+  app.appendChild(el(`<h2>Lifetime Summary</h2>`));
+  app.appendChild(el(`
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Lifetime Total</div><div class="stat-value">${numFmt(cum)}</div></div>
+      <div class="card tight"><div class="stat-label">Lifetime Target</div><div class="stat-value">${numFmt(settings.lifetimeTarget)}</div></div>
+      <div class="card tight"><div class="stat-label">Remaining</div><div class="stat-value">${numFmt(remaining)}</div></div>
+    </div>
+    <div class="grid3">
+      <div class="card tight"><div class="stat-label">Achievement %</div><div class="stat-value">${pct(safeDiv(cum,settings.lifetimeTarget))}</div></div>
+      <div class="card tight"><div class="stat-label">Active Days</div><div class="stat-value">${activeDays}</div></div>
+      <div class="card tight"><div class="stat-label">Streak (cur/best)</div><div class="stat-value" style="font-size:14px;">${today?today.streak:0} / ${series.longestStreak}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card tight"><div class="stat-label">Avg Daily Japa</div><div class="stat-value">${avg.toFixed(1)}</div></div>
+      <div class="card tight"><div class="stat-label">Est. Completion</div><div class="stat-value" style="font-size:14px;">${est?fmtShort(est)+" "+est.getFullYear():"N/A"}</div></div>
+    </div>
+    <div class="card tight"><div class="stat-label">Milestones Achieved</div><div class="stat-value">${ms.achievedCount} / ${ms.list.length}</div></div>
+  `));
+}
+
+/* ============================================================
+   PAGE: Sadhana Rules
+   ============================================================ */
+function renderRules(app){
+  app.appendChild(el(`<div class="page-title"><h1>Sadhana Rules</h1><p>Editable list of disciplines to observe.</p></div>`));
+
+  const groups = [["mm","MM · Mool Maya"],["sm","SM · Sookshma Maya"],["hk","HK · Habitual Karma"]];
+  groups.forEach(([key,label])=>{
+    app.appendChild(el(`<div class="section-title">${label}<div class="rule"></div></div>`));
+    const card = el(`<div class="card tight"><ul class="rule-list" data-key="${key}"></ul>
+      <button class="btn secondary sm" data-add="${key}" style="margin-top:10px;">+ Add item</button></div>`);
+    const list = card.querySelector("ul");
+    rules[key].forEach((item,i)=>{
+      list.appendChild(el(`<li><span class="idx">${i+1}</span><input type="text" value="${escapeHtml(item)}" data-idx="${i}"><button data-del="${i}">✕</button></li>`));
+    });
+    list.addEventListener("change", ev=>{
+      if(ev.target.matches("input")){
+        rules[key][Number(ev.target.dataset.idx)] = ev.target.value;
+        persistRules();
+      }
+    });
+    list.addEventListener("click", ev=>{
+      if(ev.target.matches("[data-del]")){
+        rules[key].splice(Number(ev.target.dataset.del),1);
+        persistRules(); render();
+      }
+    });
+    card.querySelector("[data-add]").addEventListener("click", ()=>{
+      rules[key].push("New item"); persistRules(); render();
+    });
+    app.appendChild(card);
+  });
+}
+
+/* ============================================================
+   PAGE: Motivation
+   ============================================================ */
+function renderMotivation(app){
+  app.appendChild(el(`<div class="page-title"><h1>Motivation</h1><p>Quotations, teachings and personal reminders.</p></div>`));
+  const tabs = el(`<div class="subtabs">
+    <button data-p="page1">Quotations & Teachings</button>
+    <button data-p="page2">Personal Reminders</button>
+    <button data-p="page3">Inspirational Notes</button>
+  </div>`);
+  app.appendChild(tabs);
+  tabs.querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.p===motivationPage);
+    b.addEventListener("click", ()=>{ motivationPage=b.dataset.p; render(); });
+  });
+  const card = el(`<div class="card"><div class="field"><textarea id="noteArea" style="min-height:340px;" placeholder="Write freely here — saved automatically on this device...">${escapeHtml(notes[motivationPage])}</textarea></div></div>`);
+  app.appendChild(card);
+  let t=null;
+  card.querySelector("#noteArea").addEventListener("input", ev=>{
+    clearTimeout(t);
+    const val = ev.target.value;
+    t=setTimeout(()=>{ notes[motivationPage]=val; persistNotes(); toast("Saved"); }, 700);
+  });
+}
+
+/* ============================================================
+   PAGE: Settings
+   ============================================================ */
+/* ============================================================
+   PAGE: Practices / Profiles — track multiple mala/practices,
+   each with its own target, entries, rules and notes.
+   ============================================================ */
+function renderProfiles(app){
+  app.appendChild(el(`<div class="page-title"><h1>Practices</h1><p>Track more than one mantra or sadhana, each with its own target and history.</p></div>`));
+
+  Object.values(profiles).forEach(p=>{
+    const isActive = p.id===activeProfileId;
+    const s = computeSeriesFor(p);
+    const card = el(`
+      <div class="card" style="${isActive?'border-color:var(--accent-3);':''}">
+        <div class="row" style="align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <div style="font-size:28px; line-height:1;">${escapeHtml(p.emoji)||"📿"}</div>
+            <div style="min-width:0;">
+              <div style="font-family:var(--font-display); font-size:16px;">${escapeHtml(p.name)}${isActive?' <span style="font-size:10.5px; color:var(--accent-3); font-family:var(--font-body); font-weight:700;">· ACTIVE</span>':''}</div>
+              <div class="stat-sub">${numFmt(s.cum)} jap lifetime · target ${numFmt(p.settings.dailyTarget)}/day</div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px; gap:8px;">
+          ${isActive ? `` : `<button class="btn secondary" data-switch="${p.id}" style="flex:1;">Switch to this</button>`}
+          <button class="btn secondary icon-only" data-edit="${p.id}" aria-label="Rename" style="flex:0 0 auto;">✏️</button>
+          ${Object.keys(profiles).length>1 ? `<button class="btn secondary icon-only" data-del="${p.id}" aria-label="Delete" style="flex:0 0 auto; color:#e2594f;">🗑️</button>` : ``}
+        </div>
+      </div>
+    `);
+    app.appendChild(card);
+  });
+
+  const addCard = el(`<div class="card">
+    <div class="section-title" style="margin:0 0 10px;">Add a new practice</div>
+    <div class="row">
+      <div class="field" style="flex:0 0 70px;"><label>Icon</label><input type="text" id="newEmoji" maxlength="4" placeholder="📿" value="📿"></div>
+      <div class="field" style="flex:1;"><label>Name</label><input type="text" id="newName" placeholder="e.g. Gayatri Mantra"></div>
+    </div>
+    <button class="btn block" id="addProfileBtn" style="margin-top:4px;">+ Create practice</button>
+  </div>`);
+  app.appendChild(addCard);
+
+  app.querySelectorAll("[data-switch]").forEach(b=>b.addEventListener("click", ()=>switchActiveProfile(b.dataset.switch)));
+  app.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>{
+    const id = b.dataset.edit;
+    const p = profiles[id];
+    const name = window.prompt("Practice name:", p.name);
+    if(name===null) return;
+    const emoji = window.prompt("Icon (emoji):", p.emoji||"📿");
+    renameProfile(id, name, emoji===null?undefined:emoji);
+    render();
+  }));
+  app.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{
+    const id = b.dataset.del;
+    const p = profiles[id];
+    if(!window.confirm(`Delete "${p.name}" and all its data? This can't be undone.`)) return;
+    deleteProfile(id);
+    toast("Practice deleted");
+    render();
+  }));
+  addCard.querySelector("#addProfileBtn").addEventListener("click", ()=>{
+    const name = addCard.querySelector("#newName").value.trim();
+    if(!name){ toast("Give your practice a name"); return; }
+    const emoji = addCard.querySelector("#newEmoji").value.trim() || "📿";
+    const id = createProfile(name, emoji);
+    switchActiveProfile(id);
+  });
+}
+
+/* compute lifetime cumulative for a given profile without disturbing the active series cache */
+function computeSeriesFor(p){
+  let cum = 0;
+  Object.keys(p.entries||{}).sort().forEach(k=>{ cum += Number(p.entries[k].japa)||0; });
+  return {cum};
+}
+
+function renderSettings(app){
+  app.appendChild(el(`<div class="page-title"><h1>Settings</h1><p>Configure workbook parameters — changes update every module.</p></div>`));
+
+  const core = el(`<div class="card settings-group"><h3>Core parameters</h3></div>`);
+  core.appendChild(el(`<div class="field"><label>Practice start date</label><input type="date" id="s_start" value="${settings.startDate}"></div>`));
+  core.appendChild(el(`<div class="field"><label>Daily Jap Target</label><input type="number" min="1" id="s_daily" value="${settings.dailyTarget}"></div>`));
+  core.appendChild(el(`<div class="field"><label>Lifetime japa target</label><input type="number" min="1" id="s_life" value="${settings.lifetimeTarget}"></div>`));
+  core.appendChild(el(`<div class="field"><label>Theme</label>
+    <select id="s_theme"><option value="dark" ${settings.theme==='dark'?'selected':''}>Dark</option><option value="light" ${settings.theme==='light'?'selected':''}>Light</option></select></div>`));
+  core.appendChild(el(`<button class="btn block" id="saveCoreBtn">Save settings</button>`));
+  app.appendChild(core);
+  core.querySelector("#saveCoreBtn").addEventListener("click", ()=>{
+    const newStart = core.querySelector("#s_start").value;
+    if(newStart){
+      const y = parseISO(newStart).getFullYear();
+      const thisYear = new Date().getFullYear();
+      if(y < thisYear-100 || y > thisYear+1){
+        toast("Start date looks off — please check the year"); return;
+      }
+      settings.startDate = newStart;
+    }
+    settings.dailyTarget = Number(core.querySelector("#s_daily").value)||settings.dailyTarget;
+    settings.lifetimeTarget = Number(core.querySelector("#s_life").value)||settings.lifetimeTarget;
+    settings.theme = core.querySelector("#s_theme").value;
+    persistSettings(); invalidateSeries(); applyTheme(); toast("Settings saved");
+    render();
+  });
+
+  app.appendChild(el(`<div class="section-title">Milestones (lifetime cumulative japa)<div class="rule"></div></div>`));
+  const msCard = el(`<div class="card tight"><ul class="rule-list" id="msList"></ul>
+    <button class="btn secondary sm" id="addMs" style="margin-top:10px;">+ Add milestone</button></div>`);
+  const msList = msCard.querySelector("#msList");
+  settings.milestones.forEach((m,i)=>{
+    msList.appendChild(el(`<li><span class="idx">${i+1}</span><input type="number" value="${m}" data-idx="${i}"><button data-del="${i}">✕</button></li>`));
+  });
+  msList.addEventListener("change", ev=>{
+    if(ev.target.matches("input")){ settings.milestones[Number(ev.target.dataset.idx)] = Number(ev.target.value)||0; persistSettings(); invalidateSeries(); }
+  });
+  msList.addEventListener("click", ev=>{
+    if(ev.target.matches("[data-del]")){ settings.milestones.splice(Number(ev.target.dataset.del),1); persistSettings(); invalidateSeries(); render(); }
+  });
+  msCard.querySelector("#addMs").addEventListener("click", ()=>{ settings.milestones.push((settings.milestones.at(-1)||0)+1000000); persistSettings(); render(); });
+  app.appendChild(msCard);
+
+  app.appendChild(el(`<div class="section-title">Data<div class="rule"></div></div>`));
+  const dataCard = el(`<div class="card">
+    <div class="stat-sub" style="margin-bottom:12px;">All data is stored only on this device. Export a backup regularly, especially before clearing browser data.</div>
+    ${window.deferredInstallPrompt ? `<div class="row" style="margin-bottom:10px;"><button class="btn block" id="installBtn">📲 Install Sadhana as an app</button></div>` : ``}
+    <div class="row">
+      <button class="btn secondary block" id="exportBtn">Export backup (.json)</button>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn secondary block" id="exportCsvBtn">Export as CSV (Excel/Sheets)</button>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn secondary block" id="exportPdfBtn">Export report (PDF)</button>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn secondary block" id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn danger block" id="resetBtn">Reset all data</button>
+    </div>
+  </div>`);
+  app.appendChild(dataCard);
+  if(window.deferredInstallPrompt){
+    dataCard.querySelector("#installBtn").addEventListener("click", async ()=>{
+      const promptEvent = window.deferredInstallPrompt;
+      if(!promptEvent) return;
+      promptEvent.prompt();
+      await promptEvent.userChoice;
+      window.deferredInstallPrompt = null;
+      render();
+    });
+  }
+  dataCard.querySelector("#exportBtn").addEventListener("click", exportBackup);
+  dataCard.querySelector("#exportCsvBtn").addEventListener("click", exportCSV);
+  dataCard.querySelector("#exportPdfBtn").addEventListener("click", exportPDF);
+  dataCard.querySelector("#importBtn").addEventListener("click", ()=>dataCard.querySelector("#importFile").click());
+  dataCard.querySelector("#importFile").addEventListener("change", importBackup);
+  dataCard.querySelector("#resetBtn").addEventListener("click", async ()=>{
+    const step1 = await showModal({
+      title:"Reset all data?",
+      body:"This will permanently delete all entries, settings and notes on this device. Continue?",
+      confirmLabel:"Continue", cancelLabel:"Cancel", danger:true
+    });
+    if(!step1) return;
+    const step2 = await showModal({
+      title:"Are you absolutely sure?",
+      body:"This cannot be undone. Consider exporting a backup first.",
+      confirmLabel:"Delete everything", cancelLabel:"Cancel", danger:true
+    });
+    if(!step2) return;
+    localStorage.removeItem("sadhana.settings");
+    localStorage.removeItem("sadhana.entries");
+    localStorage.removeItem("sadhana.rules");
+    localStorage.removeItem("sadhana.notes");
+    localStorage.removeItem("sadhana.profiles");
+    localStorage.removeItem("sadhana.activeProfile");
+    location.reload();
+  });
+
+  app.appendChild(el(`<div class="empty-note" style="text-align:center;margin-top:10px;">Sadhana · offline personal practice tracker</div>`));
+}
+
+function exportBackup(){
+  const payload = {profiles, activeProfileId, exportedAt:new Date().toISOString(), version:2};
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `sadhana-backup-${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  toast("Backup downloaded (all practices)");
+}
+function importBackup(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.profiles){
+        // new multi-profile format
+        profiles = data.profiles;
+        activeProfileId = (data.activeProfileId && profiles[data.activeProfileId]) ? data.activeProfileId : Object.keys(profiles)[0];
+      } else if(data.settings || data.entries){
+        // legacy single-profile format — import as a fresh profile
+        const id = createProfile("Imported Practice", "📥");
+        profiles[id].settings = Object.assign({}, DEFAULT_SETTINGS, data.settings||{});
+        profiles[id].entries = data.entries || {};
+        profiles[id].rules = Object.assign({}, DEFAULT_RULES, data.rules||{});
+        profiles[id].notes = Object.assign({}, DEFAULT_NOTES, data.notes||{});
+        activeProfileId = id;
+      } else {
+        toast("Unrecognized backup file"); return;
+      }
+      settings = profiles[activeProfileId].settings;
+      entries = profiles[activeProfileId].entries;
+      rules = profiles[activeProfileId].rules;
+      notes = profiles[activeProfileId].notes;
+      persistProfiles();
+      invalidateSeries(); applyTheme();
+      toast("Backup restored");
+      render();
+    }catch(e){ alert("Could not read that file. Make sure it is a Sadhana backup .json file."); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- CSV export (current practice, opens in Excel/Sheets) ---------------- */
+function exportCSV(){
+  const dates = Object.keys(entries).sort();
+  if(!dates.length){ toast("No entries to export yet"); return; }
+  const cols = ["date","japa","achievement_pct","wake","sleep","exercise","duration_min","screen_time","notes"];
+  const rows = [cols.join(",")];
+  let cum = 0;
+  dates.forEach(d=>{
+    const e = entries[d];
+    cum += Number(e.japa)||0;
+    const achv = pct(safeDiv(Number(e.japa)||0, settings.dailyTarget));
+    const csvEscape = v => `"${String(v??"").replace(/"/g,'""')}"`;
+    rows.push([d, e.japa||0, achv, e.wake||"", e.sleep||"", e.exercise||"", e.duration||"", e.screen||"", e.notes||""].map(csvEscape).join(","));
+  });
+  const blob = new Blob([rows.join("\n")], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `sadhana-${(profiles[activeProfileId].name||"practice").replace(/\s+/g,"-").toLowerCase()}-${todayISO()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  toast("CSV downloaded — opens directly in Excel/Sheets");
+}
+
+/* ---------------- PDF export: builds a clean printable report, then opens the browser print dialog ("Save as PDF") ---------------- */
+function exportPDF(){
+  const series = computeSeries();
+  const ms = milestoneStatus(series);
+  const last30 = series.days.slice(-30);
+  const monthTotal = last30.reduce((s,d)=>s+d.japa,0);
+  const win = window.open("", "_blank");
+  if(!win){ toast("Please allow pop-ups to export PDF"); return; }
+  const p = profiles[activeProfileId];
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(p.name)} — Sadhana Report</title>
+  <style>
+    body{font-family:Georgia,serif; color:#111; padding:36px; max-width:720px; margin:0 auto;}
+    h1{font-size:22px; margin-bottom:2px;} .sub{color:#666; font-size:12.5px; margin-bottom:24px;}
+    table{width:100%; border-collapse:collapse; margin-bottom:26px;}
+    td,th{padding:8px 10px; border-bottom:1px solid #ddd; text-align:left; font-size:13px;}
+    th{color:#555; text-transform:uppercase; font-size:10.5px; letter-spacing:.05em;}
+    .grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:26px;}
+    .stat{border:1px solid #ddd; border-radius:10px; padding:12px;}
+    .stat .l{font-size:10px; text-transform:uppercase; color:#777; margin-bottom:4px;}
+    .stat .v{font-size:18px; font-weight:700;}
+    @media print{ body{padding:14px;} }
+  </style></head><body>
+  <h1>${escapeHtml(p.name)} — Sadhana Report</h1>
+  <div class="sub">Generated ${fmtLong(todayDate())} · ${escapeHtml(p.emoji)||"📿"} ${escapeHtml(p.name)}</div>
+  <div class="grid">
+    <div class="stat"><div class="l">Lifetime Japa</div><div class="v">${numFmt(ms.cum)}</div></div>
+    <div class="stat"><div class="l">Lifetime Target</div><div class="v">${numFmt(settings.lifetimeTarget)}</div></div>
+    <div class="stat"><div class="l">Last 30 Days</div><div class="v">${numFmt(monthTotal)}</div></div>
+  </div>
+  <table><thead><tr><th>Date</th><th>Japa</th><th>Achievement</th></tr></thead><tbody>
+    ${last30.map(d=>`<tr><td>${fmtShort(d.dateObj)}</td><td>${numFmt(d.japa)}</td><td>${pct(safeDiv(d.japa, settings.dailyTarget))}</td></tr>`).join("")}
+  </tbody></table>
+  <div style="color:#999; font-size:11px;">Sadhana · offline personal practice tracker</div>
+  <script>window.onload = ()=> setTimeout(()=>window.print(), 300);<\/script>
+  </body></html>`);
+  win.document.close();
+  toast("Opening print dialog — choose \"Save as PDF\"");
+}
+
+/* ---------------- theme ---------------- */
+function applyTheme(){ document.body.setAttribute("data-theme", settings.theme||"dark"); }
+
+/* ============================================================
+   TACTILE FEEDBACK — spark particles + haptic vibration on any
+   card/button/toggle press. Delegated on document so it keeps
+   working across full re-renders.
+   ============================================================ */
+const TACTILE_SELECTOR = ".card, .btn, .icon-btn, .toggle, .vice-toggle button, .subtabs button, .bottomnav button, .drawer button.nav-item, .milestone-item, .heatcell, .mala-ring, .rule-list li button";
+function vibrate(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
+function spawnSparkles(x, y, count, big){
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced) return;
+  const halo = document.createElement("div");
+  halo.className = "press-halo";
+  halo.style.left = x+"px"; halo.style.top = y+"px";
+  document.body.appendChild(halo);
+  halo.addEventListener("animationend", ()=>halo.remove());
+  const n = count || (big?18:6);
+  for(let i=0;i<n;i++){
+    const p = document.createElement("div");
+    p.className = "spark-particle";
+    const angle = Math.random()*Math.PI*2;
+    const dist = (big? 60+Math.random()*90 : 18+Math.random()*34);
+    p.style.setProperty("--tx", (Math.cos(angle)*dist).toFixed(1)+"px");
+    p.style.setProperty("--ty", (Math.sin(angle)*dist).toFixed(1)+"px");
+    const size = big? (3+Math.random()*4) : (2+Math.random()*2.4);
+    p.style.width = size+"px"; p.style.height = size+"px";
+    p.style.left = x+"px"; p.style.top = y+"px";
+    p.style.animationDelay = (Math.random()*0.06).toFixed(2)+"s";
+    document.body.appendChild(p);
+    p.addEventListener("animationend", ()=>p.remove());
+  }
+}
+document.addEventListener("pointerdown", (e)=>{
+  const target = e.target.closest(TACTILE_SELECTOR);
+  if(!target) return;
+  const isCard = target.classList.contains("card");
+  spawnSparkles(e.clientX, e.clientY, isCard?5:8, false);
+  vibrate(isCard?6:10);
+  if(isCard){
+    target.classList.add("pressed");
+    const release = ()=>{ target.classList.remove("pressed"); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); };
+    document.addEventListener("pointerup", release);
+    document.addEventListener("pointercancel", release);
+  }
+}, {passive:true});
+
+/* celebration burst — used for real milestones (target reached), not decoration */
+function celebrate(anchorEl){
+  vibrate([15,40,15,40,30]);
+  const rect = anchorEl ? anchorEl.getBoundingClientRect() : {left:window.innerWidth/2, top:window.innerHeight/2, width:0, height:0};
+  const cx = rect.left + rect.width/2, cy = rect.top + Math.min(rect.height/2, 120);
+  spawnSparkles(cx, cy, 26, true);
+  if(anchorEl){ anchorEl.classList.add("celebrate"); setTimeout(()=>anchorEl.classList.remove("celebrate"), 800); }
+}
+
+/* ============================================================
+   3D TILT — desktop/trackpad only (pointer:fine + hover)
+   ============================================================ */
+if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+  document.addEventListener("pointermove", (e)=>{
+    const card = e.target.closest(".card");
+    if(!card) return;
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
+    const ry = (px-0.5)*10, rx = (0.5-py)*10;
+    card.style.setProperty("--rx", rx.toFixed(2)+"deg");
+    card.style.setProperty("--ry", ry.toFixed(2)+"deg");
+    card.style.setProperty("--mx", (px*100).toFixed(1)+"%");
+    card.style.setProperty("--my", (py*100).toFixed(1)+"%");
+  }, {passive:true});
+  document.addEventListener("pointerout", (e)=>{
+    const card = e.target.closest(".card");
+    if(!card || (e.relatedTarget && card.contains(e.relatedTarget))) return;
+    card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg");
+  }, {passive:true});
+}
+
+/* ============================================================
+   COSMIC AMBIENT BACKGROUND — soft starfield + drifting nebula glow
+   ============================================================ */
+(function initCosmicBg(){
+  const canvas = document.getElementById("cosmicBg");
+  if(!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, stars = [], t = 0;
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    const count = Math.min(70, Math.floor((W*H)/16000));
+    stars = Array.from({length:count}, ()=>({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.4+0.3,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.4+Math.random()*0.8
+    }));
+  }
+  function isLight(){ return document.body.getAttribute("data-theme")==="light"; }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const light = isLight();
+    // two slow-drifting nebula glows
+    const g1x = W*0.2 + Math.sin(t*0.05)*40, g1y = H*0.15 + Math.cos(t*0.04)*30;
+    const g2x = W*0.85 + Math.cos(t*0.04)*50, g2y = H*0.75 + Math.sin(t*0.05)*40;
+    const grad1 = ctx.createRadialGradient(g1x,g1y,0,g1x,g1y,Math.max(W,H)*0.35);
+    grad1.addColorStop(0, light? "rgba(40,81,214,0.10)" : "rgba(0,200,255,0.10)");
+    grad1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad1; ctx.fillRect(0,0,W,H);
+    const grad2 = ctx.createRadialGradient(g2x,g2y,0,g2x,g2y,Math.max(W,H)*0.3);
+    grad2.addColorStop(0, light? "rgba(63,107,244,0.08)" : "rgba(15,82,186,0.16)");
+    grad2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad2; ctx.fillRect(0,0,W,H);
+    if(!light){
+      stars.forEach(s=>{
+        const twinkle = reduced ? 0.6 : 0.4+0.6*Math.abs(Math.sin(s.phase + t*0.02*s.speed));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(200,225,255,${(0.5*twinkle).toFixed(2)})`;
+        ctx.fill();
+      });
+    }
+    t += 1;
+    if(!reduced) requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  if(reduced){ draw(); } else { requestAnimationFrame(draw); }
+})();
+
+/* ---------------- init ---------------- */
+applyTheme();
+navigate("dashboard");
+/* position indicator after first paint so offsetLeft/Width are accurate */
+requestAnimationFrame(updateNavIndicator);
+document.addEventListener("sadhana-installable", ()=>{ if(currentPage==="settings") render(); });
+</script>
+</body>
+</html>
